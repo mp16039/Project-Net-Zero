@@ -134,6 +134,37 @@ svg.fin{width:100%;height:auto;display:block}
 .dim{opacity:.55}
 @media(max-width:860px){body{display:block;overflow:auto;padding-bottom:128px}.tabbar{flex-wrap:wrap}.tabbar .spacer{flex-basis:100%;height:0}.tab{flex:1;justify-content:center}.ap{display:none}#endBtn{flex:1}.main{display:block}.mapwrap{height:58vh}.board{border-left:0;border-top:1px solid var(--line)}.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5}.tab span{display:none}.tab{padding:8px 10px}.hud{position:sticky;top:0;z-index:4}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+#tspot{position:fixed;z-index:25;border-radius:12px;box-shadow:0 0 0 3px #f2b705,0 0 0 9999px rgba(5,15,20,.36);pointer-events:none;transition:left .2s,top .2s,width .2s,height .2s}
+#tdim{position:fixed;inset:0;z-index:24;background:rgba(5,15,20,.5)}
+#tcoach{position:fixed;z-index:35;width:350px;max-width:calc(100vw - 20px);max-height:calc(100vh - 20px);overflow:auto;box-sizing:border-box;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.3);padding:14px 16px;font-size:14px;line-height:1.5}
+#tcoach.center{left:50%;top:50%;transform:translate(-50%,-50%);width:540px}
+#tcoach.mini{width:300px;font-size:13.5px}#tcoach.mini h3{font-size:16px;margin-top:6px}#tcoach.mini .tgoals li{padding:2px 0}#tcoach.min{width:260px}
+#tcoach h3{margin:10px 0 4px;font-family:Archivo,Inter,sans-serif;font-size:18px}
+#tcoach h4{margin:12px 0 2px;font-size:14px}
+#tcoach p{margin:4px 0}
+#tcoach.nudge{animation:tnudge .35s}
+@keyframes tnudge{25%{translate:-6px 0}75%{translate:6px 0}}
+.twho{display:flex;gap:10px;align-items:center}.twho .note{display:block;font-size:12px;line-height:1.3}
+.tav{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;font-family:Archivo,Inter,sans-serif}
+.tsay .tav{width:30px;height:30px;font-size:11px}
+.tdo{background:#fdf3dc;color:#3d2e00;border-radius:8px;padding:7px 10px;margin-top:10px;font-size:13.5px;font-weight:600}
+.tdo::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#e0a100;margin-right:8px;vertical-align:1px}
+.tfoot{display:flex;align-items:center;gap:10px;margin-top:10px}.tfoot .note{margin-right:auto;font-size:12px}
+.tsay{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:10px;padding:8px 10px;margin:8px 0}
+.tgoals{list-style:none;padding:0;margin:8px 0 0}.tgoals li{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line)}.tgoals li>span:nth-child(2){flex:1}
+.tgoals .tbox{flex:none;width:18px;height:18px;border-radius:5px;border:2px solid var(--sea);display:grid;place-items:center;font-size:12px;color:#fff;box-sizing:border-box}
+.tgoals li.done .tbox{background:#2b8a3e;border-color:#2b8a3e}.tgoals li.done>span:nth-child(2){color:var(--mute);text-decoration:line-through}
+.tgoals .link{min-height:28px;padding:2px 0;font-size:13px}
+.tleg{display:grid;gap:6px;margin-top:8px}.tleg>div{display:flex;gap:10px;align-items:center;font-size:13px;line-height:1.35}.tleg>div>:first-child{flex:none;width:44px;display:flex;justify-content:center}
+.tchips{display:flex;gap:3px}.tchips i{width:12px;height:12px;border-radius:6px;display:block}
+.tapd{gap:3px}.tq{width:20px;height:20px;font-size:12px}
+.tab[data-locked]{opacity:.4;filter:grayscale(1)}
+.tutbox{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 16px;background:var(--bg)}
+.tutbox p{margin:4px 0 8px}
+.tutopts{display:grid;gap:6px}
+.tutopt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.tutopt:hover{border-color:var(--sea)}.tutopt .note{font-size:12.5px}
 </style></head><body>
 <header class="hud" id="hud"></header>
 <div class="main"><div class="mapwrap"><div id="preview" hidden></div><svg id="map" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Top-down map of the Kaharoa region"></svg></div>
@@ -169,13 +200,19 @@ const SCEN={
   base:3400,pf:1.7,link:300,windMax:1000,store0:60,cap:{hydro:800,geo:0,wind:100,solar:10,gas:0,coal:150},network:1000,dr:40,
   E:{light:550,heavy:450,low:800,hi:200,bld:450},L:{ev:700,heavy:650,low:1600,hi:900,bld:550},
   cf:{hydro:.55,dry:.36,hFirmDry:.78,wind:.4,solar:.14,gas:0},budget:50,rev:45,geoMax:0,solarMax:300,ldsMult:.7,dryP:.3,gasField:false,gasExp:.2,tech:{trucks:40,h2:20,storage:42,ccs:25},heat:'coal and LPG',peaker:'diesel',cold:1.5,coalName:'Lignite power station',
-  map:{fields:12,houses:1,cbd:[4,3],snow:true,lake2:true}}
+  map:{fields:12,houses:1,cbd:[4,3],snow:true,lake2:true}},
+ tut:{name:'Motu Iti',type:'Tutorial island',pop:'30,000',hidden:true,blurb:'A practice island with no cable to the mainland. Diesel brought in by ship makes almost all of its power, as it did on the Chatham Islands until a wind farm opened there in 2025. The numbers are simplified for learning.',
+  base:260,pf:1.6,link:0,windMax:125,store0:0,cap:{hydro:0,geo:0,wind:5,solar:2,gas:60,coal:0},network:80,dr:0,
+  E:{light:60,heavy:40,low:30,hi:0,bld:15},L:{ev:80,heavy:50,low:40,hi:0,bld:20},
+  cf:{hydro:.5,dry:.38,hFirmDry:.7,wind:.4,solar:.16,gas:.85},budget:40,rev:30,k:.25,geoMax:0,solarMax:50,ldsMult:1,dryP:0,gasField:false,gasExp:.2,gasEF:.7,gasCost:230,gasName:'Diesel',tech:TS,heat:'diesel and LPG',peaker:'diesel',cold:1.2,coalName:'Diesel power station',
+  script:{2028:{cofund:.3},2029:{}},
+  map:{fields:0,houses:1,cbd:[3,2]}}
 };
 const cp=y=>55+(y-2027)*5;
 const ELECTION=y=>y>=2028&&(y-2028)%3===0;
 const nextElection=y=>{let e=y;while(!ELECTION(e))e++;return e};
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function rollEvents(y,seed,sc){const r=rng(seed*7919+y*31);return{dry:r()<sc.dryP,heat:r()<.15,oil:r()<.1,storm:r()<.06+.006*(y-2027),brk:r()<.08,brkTech:Object.keys(TECH)[Math.floor(r()*4)],delay:r()<.1,oppose:r()<.3,bo:r(),cofund:r()}}
+function rollEvents(y,seed,sc){if(sc.script)return Object.assign({dry:false,heat:false,oil:false,storm:false,brk:false,brkTech:'h2',delay:false,oppose:false,bo:.5,cofund:.5},sc.script[y]||{});const r=rng(seed*7919+y*31);return{dry:r()<sc.dryP,heat:r()<.15,oil:r()<.1,storm:r()<.06+.006*(y-2027),brk:r()<.08,brkTech:Object.keys(TECH)[Math.floor(r()*4)],delay:r()<.1,oppose:r()<.3,bo:r(),cofund:r()}}
 function init(key){const sc=SCEN[key||'all'];
  const s={key:key||'all',sc,year:2027,budget:sc.budget,bondDebt:0,cap:{...sc.cap,bio:0,peaker:0,battery:0,lds:0},dr:sc.dr,network:sc.network,netUp:0,
  ev:.04,modeShift:0,heavy:0,biofuel:false,lowElec:.03,lowBio:0,lowGeo:0,lowLock:0,rail:0,tou:false,link:sc.link,linkUp:0,store:sc.store0,spill:0,green:0,warm:0,adapt:0,plans:[],spentBy:{},roofSolar:0,commSolar:0,cleanAir:0,lakeRule:false,hiH2:0,ccs:0,bld:0,noGas:false,effic:0,levy:false,evBoost:0,bioUsed:0,dc:false,floodWall:false,retrain:false,cycle:false,
@@ -201,16 +238,16 @@ function calc(s,e){
  if(gap<0){const sur=-gap-(c.battery+c.lds)*.4;g.exp=Math.max(0,Math.min(sur,lim.exp));g.curtail=Math.max(0,sur-g.exp);gap=0}
  g.imp=Math.min(gap,lim.imp);gap-=g.imp;g.bio=Math.min(gap,lim.bio);gap-=g.bio;g.gas=Math.min(gap,lim.gas);gap-=g.gas;g.coal=Math.min(gap,lim.coal);gap-=g.coal;g.unserved=Math.max(0,gap);
  const gf=Math.min(1,.4+s.gasAvail*.6)*.95,hf=Math.min(.95,.6+.3*st+(s.lakeRule?.06:0)),bf=c.battery?battFirm(c.battery,peak)/c.battery:.85;
- const FP=[['Hydro',c.hydro,hf,'Depends on lake storage, now '+Math.round(s.store)+'%'],['Geothermal',c.geo,.95,'Runs around the clock'],['National grid link',s.link,e.dry?.4:.6,e.dry?'The rest of the country is short too in a dry year':'Imports are limited when the whole country peaks'],['Gas',c.gas,gf,'Reduced as the gas field declines'],['Peakers',c.peaker,.95,'Built for peaks'],['Coal',c.coal,.9,'Dispatchable when fuel is stockpiled'],['Biomass',c.bio,.9,'Dispatchable, like coal'],['Wind',c.wind,.08,'Often still on cold winter evenings'],['Solar',c.solar,0,'No sun at the 6 pm winter peak'],['Batteries',c.battery,bf,'First 10% of peak counts 85%, the next 10% counts 50%, beyond that 20%'],['Pumped hydro',c.lds,.95,'Weeks of storage'],['Demand response',s.dr,1,'Load that switches off on request'],['Stand-by contracts',T.firmX||0,1,'From incident decisions this year']].filter(x=>x[1]>0);
+ const FP=[['Hydro',c.hydro,hf,'Depends on lake storage, now '+Math.round(s.store)+'%'],['Geothermal',c.geo,.95,'Runs around the clock'],['National grid link',s.link,e.dry?.4:.6,e.dry?'The rest of the country is short too in a dry year':'Imports are limited when the whole country peaks'],[sc.gasName||'Gas',c.gas,gf,sc.gasField?'Reduced as the gas field declines':'Runs while fuel is in the tanks'],['Peakers',c.peaker,.95,'Built for peaks'],['Coal',c.coal,.9,'Dispatchable when fuel is stockpiled'],['Biomass',c.bio,.9,'Dispatchable, like coal'],['Wind',c.wind,.08,'Often still on cold winter evenings'],['Solar',c.solar,0,'No sun at the 6 pm winter peak'],['Batteries',c.battery,bf,'First 10% of peak counts 85%, the next 10% counts 50%, beyond that 20%'],['Pumped hydro',c.lds,.95,'Weeks of storage'],['Demand response',s.dr,1,'Load that switches off on request'],['Stand-by contracts',T.firmX||0,1,'From incident decisions this year']].filter(x=>x[1]>0);
  const firm=FP.reduce((a,x)=>a+x[1]*x[2],0);
  const margin=firm/peak-1,cpv=cp(y),ef=nef(y,e.dry);
  const ren=ren0-g.curtail-g.exp,served=ren+g.imp+g.bio+g.gas+g.coal;
- const cost=ren*62+g.imp*(80+(e.dry?40:0)+ef*1000*cpv/1000)+g.bio*130+g.gas*(85*s.gasPrice+.45*cpv)+g.coal*(55+.95*cpv);
+ const cost=ren*62+g.imp*(80+(e.dry?40:0)+ef*1000*cpv/1000)+g.bio*130+g.gas*((sc.gasCost||85)*s.gasPrice+(sc.gasEF||.45)*cpv)+g.coal*(55+.95*cpv);
  const PP={energy:cost/served,scarcity:Math.max(0,.15-margin)*250,network:s.netUp*3+s.linkUp*2,storage:(c.battery+c.lds+c.peaker)/100*1.5/(sc.k||1),shortage:g.unserved>0?40:0};
  const pr=Object.values(PP).reduce((a,b)=>a+b,0);
- const E={elec:g.imp*ef+g.gas*.45+g.coal*.95+g.bio*.03,light:sc.E.light*(1-s.ev)*(1-s.modeShift),heavy:sc.E.heavy*(1-s.heavy)*(1-s.rail)*(s.biofuel?.88:1),ind:(sc.E.low*(1-s.lowElec-s.lowBio-s.lowGeo)+sc.E.hi*(1-s.hiH2-s.ccs))*eff,bld:sc.E.bld*(1-s.bld)};
+ const E={elec:g.imp*ef+g.gas*(sc.gasEF||.45)+g.coal*.95+g.bio*.03,light:sc.E.light*(1-s.ev)*(1-s.modeShift),heavy:sc.E.heavy*(1-s.heavy)*(1-s.rail)*(s.biofuel?.88:1),ind:(sc.E.low*(1-s.lowElec-s.lowBio-s.lowGeo)+sc.E.hi*(1-s.hiH2-s.ccs))*eff,bld:sc.E.bld*(1-s.bld)};
  E.total=E.elec+E.light+E.heavy+E.ind+E.bld;
- return{demand,base,peak,pf,firm,FP,margin,g,gap0,lim,hcf,ef,L,E,PP,price:100+(pr-s.k.PB)/.8,raw:pr};
+ return{demand,base,peak,pf,firm,FP,margin,g,gap0,lim,hcf,ef,L,E,PP,price:sc.script?100*pr/s.k.PB:100+(pr-s.k.PB)/.8,raw:pr};
 }
 function stress(s){const c={...s,store:Math.max(5,s.store-(35-(s.lakeRule?10:0)-s.cap.lds/15)),temp:{}};return calc(c,{dry:true,heat:true})}
 const target=(y,E0)=>y<=2035?E0*(1-.5*(y-2026)/9):E0*(.5-.4*(y-2035)/15);
@@ -267,6 +304,15 @@ bond:{sec:'policy',site:'council',once:1,name:'Issue a green bond',cost:-80,now:
 const kk=s=>s.sc.k||1;const merch=s=>1+Math.max(0,s.spill/Math.max(1,s.hist.length?s.hist[s.hist.length-1].demand:1)-.03)*6;const costOf=(id,s)=>{const c=A[id].cost;return typeof c==='function'?c(s):c};
 
 const INC=[
+{id:'tutcold',tut:2027,site:'suburbs',cond:()=>false,title:'Cold snap forecast',text:'Forecasters expect a week of frosts in July. The power station manager asks the council for help at the evening peak.',opts:[
+ {t:'Pay the fish plant to pause at peak',cost:1,d:'$1M. Adds 4 MW of firm capacity this year.',fx:s=>s.temp.firmX+=4},
+ {t:'Ask households to conserve',d:'Free. Cuts peak 4%, but people resent cold homes.',fx:s=>{s.temp.peakCut+=.04;s.temp.contro+=2}}]},
+{id:'tutship',tut:2028,site:'port',cond:()=>false,title:'The fuel ship is two weeks late',text:'The diesel tanks are down to 30%. The harbourmaster asks the council how to stretch what is left until the ship arrives.',opts:[
+ {t:'Ask homes to save power at night',d:'Free. Approval drops while the rationing lasts.',fx:s=>s.temp.contro+=4},
+ {t:'Charter a second boat',cost:3,d:'$3M. No rationing, but the money is gone.',fx:()=>{}}]},
+{id:'tutboiler',tut:2029,site:'park',cond:()=>false,title:'Fish plant boiler failing',text:'The diesel boiler at the fish plant must be replaced before the season starts. The owner will follow the council\'s lead.',opts:[
+ {t:'Let them replace it with diesel',d:'No cost. Locks in a share of factory heat on diesel for decades.',fx:s=>s.lowLock=Math.min(.4,s.lowLock+.08)},
+ {t:'Co-fund an industrial heat pump',cost:4,d:'$4M. Converts 8% of factory heat but adds load to the grid.',fx:s=>s.lowElec=Math.min(lowCap(s)-s.lowBio-s.lowGeo,s.lowElec+.08)}]},
 {id:'boiler',site:'park',cond:s=>cleanLow(s)<lowCap(s)-.2,title:'Dairy factory boiler failing',text:'A coal boiler must be replaced before the next milking season. The owner will follow the council\'s lead.',opts:[
  {t:'Let them replace it with coal',d:'No cost. Locks in about 8% of industrial low-temperature heat on coal for decades.',fx:s=>s.lowLock=Math.min(.4,s.lowLock+.08)},
  {t:'Co-fund an electrode boiler',cost:10,d:'$10M. Converts 8% of low-temperature heat but adds load to the grid.',fx:s=>s.lowElec=Math.min(lowCap(s)-s.lowBio-s.lowGeo,s.lowElec+.08)}]},
@@ -307,7 +353,7 @@ const INC=[
  {t:'Hold lake levels for winter power',d:'No cost. Farmers are unhappy.',fx:s=>s.temp.contro+=3},
  {t:'Allow the extra take',d:'Economy +1 this year, but the next dry winter bites harder.',fx:s=>{s.temp.irrig=true}}]}
 ];
-function genIncidents(s,seed){const r=rng(seed*13+s.year*7);const el=INC.filter(i=>i.cond(s)&&!(i.once&&s.flags['inc_'+i.id]));
+function genIncidents(s,seed){if(s.sc.script)return INC.filter(i=>i.tut===s.year);const r=rng(seed*13+s.year*7);const el=INC.filter(i=>i.cond(s)&&!(i.once&&s.flags['inc_'+i.id]));
  for(let i=el.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[el[i],el[j]]=[el[j],el[i]]}
  return el.slice(0,r()<.45?2:1)}
 
@@ -330,7 +376,7 @@ function step(s,plan,seed,isBase,choices){
  if(y===2030)E_('buyers','park','Buyers want low carbon','Big dairy buyers start rewarding low-emission product, and factories still burning coal begin to miss out on premiums. This is a game simplification of real buyer incentives.','info');
  if(y===2033)E_('law','station','Coal retires 2040','The station owner confirms the coal units will retire in 2040 at the end of their working life. This date is a game scenario.','info');
  if(e.dry)E_('dry','lake','Dry year','Dry year. Low inflows drew lake storage down from '+Math.round(st0)+'% to '+Math.round(s.store)+'%.');
- else if(st0<60)E_('refill','lake','Lakes refilling','Normal inflows refilled lake storage from '+Math.round(st0)+'% to '+Math.round(s.store)+'%.','info');
+ else if(st0<60&&sc.cap.hydro)E_('refill','lake','Lakes refilling','Normal inflows refilled lake storage from '+Math.round(st0)+'% to '+Math.round(s.store)+'%.','info');
  if(e.heat)E_('heat','suburbs','Cold snap','A severe cold snap pushes peak demand up 7.5%.');
  if(e.oil)E_('oil','chargers','Oil price spike','A global oil price spike raises petrol and diesel costs.');
  const stormF=(s.floodWall?.5:1)*(1-.25*s.adapt);
@@ -407,7 +453,7 @@ const $=id=>document.getElementById(id);
 const f0=n=>Math.round(n).toLocaleString('en-NZ'),f1=n=>(n>=0?'+':'−')+Math.abs(n).toFixed(1),pct=n=>Math.round(n*100)+'%',money=n=>(n<0?'−$':'$')+f0(Math.abs(n))+'M';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const AP=3;
-let S,B,plan=[],tab='grid',sel=null,seed,incs=[],picks={},lastCodes=[],mode='choose',evSel=null;
+let TUT=null;let S,B,plan=[],tab='grid',sel=null,seed,incs=[],picks={},lastCodes=[],mode='choose',evSel=null;
 const last=x=>x.hist[x.hist.length-1];
 const E0=()=>S.k.E0,TGT=y=>target(y,S.k.E0);
 
@@ -435,7 +481,7 @@ const SITES={
  coast:{name:s=>s.key==='city'?'Harbour edge':s.key==='rural'?'River flats':'Coast and river',about:'Low-lying land exposed to storms and floods.'},
  link:{name:'National grid link',about:s=>'The line that connects the region to the national grid. It carries imports when the region is short and exports when it has spare power.'},
 };
-const sv=(v)=>typeof v==='function'?v(S):v;
+const sv=(v)=>typeof v==='function'?v(S):v;const LN=k=>{const o=LAYOUT[S.key].names;return o&&o[k]};const siteNm=k=>LN(k)?LN(k)[0]:sv((SITES[k]||SITES.council).name),siteAb=k=>LN(k)?LN(k)[1]:sv((SITES[k]||SITES.council).about);
 const kkS=()=>S.sc.k||1,A_site=id=>A[id].site;const siteOn=k=>!!LAYOUT[S.key].S[k];const siteOnTab=k=>siteOn(k)&&siteActs(k).some(id=>A[id].sec===tab);
 const SECTOF=Object.fromEntries(CATS);
 const SHORT={wind:'Wind farm',solar:'Solar farm',geo:'Geothermal plant',battery:'Battery',dr:'Demand response',network:'Network upgrade',lds:'Pumped hydro',peaker:'Peaker',coalBio:'Biomass unit',coalClose:'Coal unit closed',evInc:'EV chargers',pt:'Bus network',cycle:'Cycleways',freight:'Freight chargers',biofuel:'Biofuel blend',indHP:'Heat pumps',indBio:'Biomass boilers',effic:'Efficiency upgrades',h2:'Hydrogen hub',ccs:'Carbon capture',hp:'Home heat pumps',nogas:'All-electric rule',commsolar:'Rooftop solar',tou:'Road charging',farmsolar:'Farm solar',rail:'Rail hub',geoheat:'Steam pipeline',burners:'Burner swaps',lakerule:'Lake rules',link:'Grid link upgrade',greenind:'New industry',warm:'Warm homes',adapt:'Flood defences'};
@@ -451,7 +497,7 @@ function preview(key){seed=Math.floor(Math.random()*1e6);S=init(key);B=init(key)
 function chooseBoard(){const sc=S.sc,r=last(S),ren=(r.g.hydro+r.g.geo+r.g.wind+r.g.solar-r.g.curtail-r.g.exp)/r.demand,u=UNIQUE[S.key];
  const only=Object.keys(A).filter(id=>A[id].only===S.key).map(id=>nm(A[id],S));
  const big=SECT.slice().sort((a,b)=>r.Es[b[0]]-r.Es[a[0]]).slice(0,2).map(([k,n])=>n.toLowerCase()+' '+f0(r.Es[k])+' kt');
- return`<h2>Choose your region</h2><p class="note">Tap a region to see its map. All four are fictional, built from real New Zealand figures.</p><div class="regions">${Object.entries(SCEN).map(([k,s])=>`<button class="region ${k===S.key?'on':''}" data-region="${k}"><span class="rt">${s.type}</span><b>${s.name}</b><span class="note">${{all:'Balanced',city:'Hard',rural:'Moderate',south:'Moderate'}[k]} difficulty</span></button>`).join('')}</div>
+ return`<div class="tutbox"><b>New to the game?</b><p class="note">Play three practice years on Motu Iti, a small island that runs on diesel. Pick a tutorial style.</p><div class="tutopts">${TUT_STYLES.map(([k,n,d])=>`<button class="tutopt" data-tut="${k}"><b>${n}</b><span class="note">${d}</span></button>`).join('')}</div></div><h2>Choose your region</h2><p class="note">Tap a region to see its map. All four are fictional, built from real New Zealand figures.</p><div class="regions">${Object.entries(SCEN).filter(([k,s])=>!s.hidden).map(([k,s])=>`<button class="region ${k===S.key?'on':''}" data-region="${k}"><span class="rt">${s.type}</span><b>${s.name}</b><span class="note">${{all:'Balanced',city:'Hard',rural:'Moderate',south:'Moderate'}[k]} difficulty</span></button>`).join('')}</div>
  <h3>${sc.name}</h3><p>${sc.blurb}</p><div class="tip"><b>The system you must manage</b>${u[0]}. ${u[1]}</div>
  <ul class="chipl"><li>Population<span>${sc.pop}</span></li><li>Emissions in 2026<span>${f0(r.E)} kt</span></li><li>Largest sources<span>${big.join(', ')}</span></li><li>Renewable electricity<span>${pct(ren)}</span></li><li>Reserve margin<span>${pct(r.margin)}</span></li><li>Grid link<span>${sc.link} MW</span></li><li>Council funds<span>${money(sc.budget)} plus about ${money(sc.rev)} a year</span></li></ul>
  ${only.length?`<h3>Policies only this region has</h3><ul>${only.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
@@ -552,7 +598,26 @@ const LAYOUT={
   A:{wind:Array.from({length:24},(_,i)=>[1060+(i%3)*40,290+Math.floor(i/3)*34]),
    solar:Array.from({length:6},(_,i)=>[30+(i%3)*72,295+Math.floor(i/3)*48,60,38]),geo:null,lds:[70,232,140,228],station:[770,560],gas:[700,480],sub:[520,420],park:[560,560],h2:[740,660],cement:[90,640],port:[1000,690],chargers:[580,470],cbd:[300,470,4,3],uni:[380,620],lots:[40,600],
    dams:[[598,262],[812,256]],zs:[[620,560],[700,440],[200,560],[760,650]],smog:[[330,500,220,120],[620,600,130,70],[200,440,170,100]],bo:[140,360,380,260],bus:[304,462],link:[18,470],coastLine:'M1000 750C1080 730 1160 695 1260 672'},
-  S:{link:[45,455],ridge:[1100,372],farm:[110,350],substation:[520,420],lake:[700,282],station:[790,600],gasplant:[740,505],cbd:[290,540],chargers:[597,500],port:[1045,710],park:[630,560],h2hub:[768,712],cement:[130,690],suburbs:[200,410],newhousing:[70,620],uni:[415,645],council:[420,490],coast:[1080,660]}}
+  S:{link:[45,455],ridge:[1100,372],farm:[110,350],substation:[520,420],lake:[700,282],station:[790,600],gasplant:[740,505],cbd:[290,540],chargers:[597,500],port:[1045,710],park:[630,560],h2hub:[768,712],cement:[130,690],suburbs:[200,410],newhousing:[70,620],uni:[415,645],council:[420,490],coast:[1080,660]}},
+ tut:{
+  names:{ridge:['Wind ridge','The highest ground on the island, open to the westerlies. One old turbine already stands here.'],farm:['Airstrip flats','Flat grazing land beside the airstrip, close to the island lines.'],substation:['Island substation','Where the diesel station and any new generation meet the island network.'],gasplant:['Diesel power station','Diesel generators fed from the tanks at the wharf. They make almost all of the island\'s power.'],cbd:['Township','The shops, school and the island\'s one main road.'],chargers:['Ferry road','The road between the wharf and the township, where most trips start.'],port:['Wharf and fuel tanks','The supply ship unloads diesel and freight here every few weeks.'],park:['Fish processing plant','The island\'s biggest employer. Its boilers burn diesel for heat.'],suburbs:['Village','Older homes, many heated with diesel and LPG.'],newhousing:['New sections','Where new homes are being built.'],uni:['Marine research station','A small research base that partners with mainland universities.'],council:['Council office','Funding, co-funding bids and public engagement.'],coast:['East foreshore','Low-lying road and seawall exposed to storms.']},
+  base(s,r){let h=`<rect x="-900" y="-500" width="3000" height="1800" fill="var(--water)"/>`;
+   h+=[[120,140],[980,110],[1080,600],[160,700],[700,40],[400,740],[1100,300]].map(([x,y])=>`<path d="M${x} ${y}c14 6 28-6 42 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".6" stroke-linecap="round"/>`).join('');
+   const isl='M150 300C170 170 330 90 520 85C700 80 900 120 990 230C1070 330 1040 470 960 560C880 650 760 700 600 705C430 712 260 680 180 590C120 520 130 400 150 300Z';
+   h+=`<path d="${isl}" fill="#e6d6a6" stroke="#e6d6a6" stroke-width="28" stroke-linejoin="round"/><path d="${isl}" fill="var(--land)"/>`;
+   h+=`<path d="M300 228C360 128 520 104 700 120C800 130 870 170 890 226C760 256 560 256 300 228Z" fill="var(--hill)"/><path d="M380 200C440 150 560 140 660 150C720 156 770 176 780 200" fill="none" stroke="var(--blk2)" stroke-opacity=".3"/>`;
+   h+=`<rect x="186" y="424" width="176" height="16" rx="3" fill="#cfcabb" transform="rotate(-4 274 432)"/><path d="M196 432H352" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 6" transform="rotate(-4 274 432)"/>`;
+   h+=`<path d="M890 588L968 640" stroke="#8c7a5c" stroke-width="10" stroke-linecap="round"/><path d="M958 634l20 13" stroke="#8c7a5c" stroke-width="18" stroke-linecap="round"/>`;
+   h+=[[842,468],[872,468],[857,494]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#eceae4" stroke="#9aa1a3" stroke-width="2"/>`).join('');
+   h+=`<g transform="translate(1040 690)"><path d="M-46 0h80l-12 18h-58z" fill="#3a4a52"/><rect x="-22" y="-12" width="26" height="12" fill="#e9e6df"/><path d="M-60 24c24 6 80 6 104 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/></g>`;
+   h+=`<path id="hw" d="M880 590C820 560 760 530 700 515S580 500 500 520S360 520 300 480S240 450 230 452" fill="none" stroke="var(--road)" stroke-width="7"/><path d="M560 512C580 560 590 590 600 610M430 515C420 460 420 430 430 410" fill="none" stroke="var(--road)" stroke-width="4"/>`;
+   h+=houses(360,348,8,24,s.bld,0)+houses(610,610-260,4,8,s.bld,30);
+   h+=trees([[200,330],[214,344],[230,320],[960,320],[975,340],[940,500],[300,600],[318,612],[760,640],[780,628],[180,520],[500,640],[520,655],[870,240],[180,400]]);
+   return h},
+  A:{wind:Array.from({length:20},(_,i)=>{const c=i%10,rw=i/10|0;return[372+c*46+rw*23,176-Math.sin(c/9*Math.PI)*34+rw*36]}),
+   solar:[[200,470,58,40],[266,470,58,40],[200,518,58,40],[266,518,58,40]],geo:null,lds:[700,200,650,250],gas:[752,418],sub:[650,430],park:[560,590],port:[812,560],chargers:[700,488],cbd:[470,440,3,2],uni:[880,282],lots:[300,606],
+   dams:[],zs:[[520,380],[780,530],[320,520],[760,300]],smog:[[520,470,200,110],[620,640,120,60],[420,380,160,80]],bo:[340,320,420,260],bus:[474,432],coastLine:'M1000 300C1050 380 1040 470 960 560'},
+  S:{ridge:[590,252],farm:[262,590],substation:[650,430],gasplant:[800,404],cbd:[500,540],chargers:[717,490],port:[862,620],park:[640,580],suburbs:[420,322],newhousing:[420,640],uni:[915,307],council:[420,560],coast:[1000,430]}}
 };
 const cleanLowS=s=>s.lowElec+s.lowBio+s.lowGeo;
 function drawMap(){
@@ -584,10 +649,10 @@ function drawMap(){
   const lowF=Math.max(0,1-cleanLowS(s)),nHP=Math.round(s.lowElec*8);h+=plume(x+60,y,lowF*.9,'#5d5a55',8)+plume(x+120,y+30,lowF*.7,'#5d5a55',8);
   for(let i=0;i<nHP;i++)h+=`<g transform="translate(${x+5+i*12},${y-10})"><rect x="-5" y="-5" width="10" height="10" fill="#fff" stroke="#2bb3c0"/><circle r="3" fill="none" stroke="#2bb3c0"/></g>`;
   if(s.lowBio>0)h+=`<ellipse cx="${x+175}" cy="${y+50}" rx="${10+s.lowBio*30}" ry="${7+s.lowBio*15}" fill="#9b7a4d"/>`}
- {const[x,y]=A.h2;h+=`<rect x="${x}" y="${y}" width="56" height="46" fill="none" stroke="var(--blk2)" stroke-dasharray="4 3"/>`;if(s.hiH2>0){for(let i=0;i<Math.ceil(s.hiH2/.2);i++)h+=`<circle cx="${x+13+i*15}" cy="${y+13}" r="6" fill="#f4f6f6" stroke="#2bb3c0" stroke-width="2"/>`;h+=`<rect x="${x+5}" y="${y+25}" width="46" height="16" fill="#cfe8ec" stroke="#2bb3c0"/>`}}
- {const[x,y]=A.cement;h+=`<path d="M${x+85} ${y-22}L${x+155} ${y-32}L${x+175} ${y+48}L${x+85} ${y+63}Z" fill="#cdbf9d" stroke="#ad9f7c"/><rect x="${x}" y="${y}" width="70" height="14" rx="7" fill="#b9b2a6" filter="url(#sh)"/><rect x="${x+30}" y="${y+18}" width="22" height="22" fill="#a7a19a"/>`+plume(x+41,y+18,(1-s.ccs/.36*.9)*.7,'#8d877c',7);if(s.ccs)h+=`<circle cx="${x+70}" cy="${y+28}" r="9" fill="#fff" stroke="#2bb3c0" stroke-width="2"/>`}
+ if(A.h2){const[x,y]=A.h2;h+=`<rect x="${x}" y="${y}" width="56" height="46" fill="none" stroke="var(--blk2)" stroke-dasharray="4 3"/>`;if(s.hiH2>0){for(let i=0;i<Math.ceil(s.hiH2/.2);i++)h+=`<circle cx="${x+13+i*15}" cy="${y+13}" r="6" fill="#f4f6f6" stroke="#2bb3c0" stroke-width="2"/>`;h+=`<rect x="${x+5}" y="${y+25}" width="46" height="16" fill="#cfe8ec" stroke="#2bb3c0"/>`}}
+ if(A.cement){const[x,y]=A.cement;h+=`<path d="M${x+85} ${y-22}L${x+155} ${y-32}L${x+175} ${y+48}L${x+85} ${y+63}Z" fill="#cdbf9d" stroke="#ad9f7c"/><rect x="${x}" y="${y}" width="70" height="14" rx="7" fill="#b9b2a6" filter="url(#sh)"/><rect x="${x+30}" y="${y+18}" width="22" height="22" fill="#a7a19a"/>`+plume(x+41,y+18,(1-s.ccs/.36*.9)*.7,'#8d877c',7);if(s.ccs)h+=`<circle cx="${x+70}" cy="${y+28}" r="9" fill="#fff" stroke="#2bb3c0" stroke-width="2"/>`}
  // power station
- {const[x,y]=A.station,units=sc.cap.coal/150;h+=`<ellipse cx="${x-20}" cy="${y+45}" rx="26" ry="14" fill="${c.coal>0?'#2f2f2f':'#7b7b7b'}"/><rect x="${x}" y="${y}" width="${40*units}" height="40" fill="var(--blk2)" stroke="#777" filter="url(#sh)"/>`;
+ if(A.station){const[x,y]=A.station,units=sc.cap.coal/150;h+=`<ellipse cx="${x-20}" cy="${y+45}" rx="26" ry="14" fill="${c.coal>0?'#2f2f2f':'#7b7b7b'}"/><rect x="${x}" y="${y}" width="${40*units}" height="40" fill="var(--blk2)" stroke="#777" filter="url(#sh)"/>`;
   for(let u=0;u<units;u++){const ux=x+17+u*40,uy=y-10,coalOn=c.coal>=150*(u+1),bioOn=!coalOn&&c.coal+c.bio>=150*(u+1);h+=`<circle cx="${ux}" cy="${uy}" r="9" fill="${coalOn?'#666':bioOn?'#8a9a3b':'#aaa'}" stroke="#444"/>`;if(coalOn)h+=plume(ux,uy-6,.25+r.g.coal/700,'#4a4743',9);if(bioOn)h+=plume(ux,uy-6,.35,'#d7dccb',9)}
   if(c.bio>0)h+=`<ellipse cx="${x-20}" cy="${y+20}" rx="16" ry="9" fill="#9b7a4d"/>`}
  {const[x,y]=A.gas;if(sc.cap.gas)h+=`<rect x="${x}" y="${y}" width="44" height="28" fill="#b6987c" stroke="#8c7158" filter="url(#sh)"/><circle cx="${x+37}" cy="${y-4}" r="6" fill="#9c8169"/>`+plume(x+37,y-9,r.g.gas/1400,'#b8b0a2',8);
@@ -595,7 +660,7 @@ function drawMap(){
   for(let i=0;i<Math.min(6,c.peaker/100);i++)h+=`<rect x="${x+(sc.cap.gas?50:5)+i*20}" y="${y+6}" width="16" height="20" fill="#c26a2e" opacity=".85" filter="url(#sh)"/>`}
  const nT=Math.min(A.wind.length,Math.round(c.wind/(25*kkS())));
  // grid link converter, flood defences and new industries
- {const[x,y]=A.link,lw=2+S.linkUp*2,edge=x<600?0:1200;h+=`<line x1="${x}" y1="${y}" x2="${edge}" y2="${y}" stroke="#6a4c93" stroke-width="${lw+2}" opacity=".7"/>`+pylons(x,y,A.sub[0],A.sub[1],'#6a4c93',lw)+`<g filter="url(#sh)"><rect x="${x-14}" y="${y-11}" width="${28+S.linkUp*8}" height="22" fill="var(--blk)" stroke="#6a4c93" stroke-width="2"/><path d="M${x-8} ${y}h${16+S.linkUp*8}" stroke="#6a4c93" stroke-width="2"/></g>`}
+ if(A.link){const[x,y]=A.link,lw=2+S.linkUp*2,edge=x<600?0:1200;h+=`<line x1="${x}" y1="${y}" x2="${edge}" y2="${y}" stroke="#6a4c93" stroke-width="${lw+2}" opacity=".7"/>`+pylons(x,y,A.sub[0],A.sub[1],'#6a4c93',lw)+`<g filter="url(#sh)"><rect x="${x-14}" y="${y-11}" width="${28+S.linkUp*8}" height="22" fill="var(--blk)" stroke="#6a4c93" stroke-width="2"/><path d="M${x-8} ${y}h${16+S.linkUp*8}" stroke="#6a4c93" stroke-width="2"/></g>`}
  if(S.adapt||S.floodWall)h+=`<path d="${A.coastLine}" fill="none" stroke="#3d6b55" stroke-width="${4+S.adapt*2}" stroke-linecap="round" stroke-dasharray="${S.adapt>1?'none':'10 4'}"/>`;
  for(let i=0;i<S.green;i++){const[x,y]=A.h2;h+=`<g filter="url(#sh)"><rect x="${x+62+i*30}" y="${y}" width="26" height="40" fill="#cfd6d8" stroke="#7a8f96"/><path d="M${x+66+i*30} ${y+8}h18M${x+66+i*30} ${y+16}h18M${x+66+i*30} ${y+24}h18" stroke="#2bb3c0"/></g>`}
  // network
@@ -622,7 +687,7 @@ function drawMap(){
   fg+=`<g transform="translate(${x},${y})"><rect x="-14" y="-10" width="28" height="20" fill="url(#hatch)" stroke="#333"/><path d="M-10 -10V-30H18M-10 -26L0 -30" stroke="#d29a00" stroke-width="2.5" fill="none"/><line x1="14" y1="-30" x2="14" y2="-20" stroke="#333"/></g>`;
   labels.push({p:2,x,y,t:'Ready '+Math.min(...ps.map(p=>p.done)),c:[[0,18],[0,-48],[-30,-8],[30,-8]]})});
  Object.keys(SITES).forEach(k=>{const p=L.S[k];if(!p||!siteOnTab(k))return;const[x,y]=p,st=SITES[k];ob(x-20,y-20,40,40);
-  const ids=siteActs(k),av=ids.filter(id=>!why(id)).length,pl=plan.filter(id=>A_site(id)===k).length,isSel=sel&&sel.site===k,col=`var(--c-${tab})`,name=sv(st.name);
+  const ids=siteActs(k),av=ids.filter(id=>!why(id)).length,pl=plan.filter(id=>A_site(id)===k).length,isSel=sel&&sel.site===k,col=`var(--c-${tab})`,name=siteNm(k);
   fg+=`<g class="pin" data-site="${k}" tabindex="0" role="button" aria-label="${name}, ${av} options available" transform="translate(${x},${y})">${av?`<circle class="halo" r="16" fill="${col}"/>`:''}<circle r="${isSel?21:17}" fill="${col}" stroke="#fff" stroke-width="${pl?4:2.5}"/><path d="${ICON[tab]}" ${tab==='grid'?'fill="#fff"':'fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"'}/>${pl?`<circle cx="14" cy="-14" r="8" fill="var(--sea)" stroke="#fff" stroke-width="1.5"/><text x="14" y="-10.5" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">${pl}</text>`:''}</g>`;
   labels.push({p:1,x,y,t:name,bold:isSel,c:[[0,30],[0,-30],[34+name.length*3.4,0],[-34-name.length*3.4,0],[0,48]]})});
  incs.forEach((inc,i)=>{const p=L.S[inc.site]||L.S.council;const onTab=siteOnTab(inc.site),x=p[0]+(onTab?38:0),y=p[1]-(onTab?20:0)+i*3,done=picks[inc.id]!=null;ob(x-17,y-19,34,32);
@@ -658,13 +723,13 @@ function TIP(k){const r=last(S),b=last(B),sc=S.sc,c=r.cap,sh=r.sh,g=r.g,L=r.L;
  if(k==='gen'){const cf=sc.cf;let h=head('Generation in '+r.year)+row('Hydro '+f0(c.hydro)+' MW × '+pct(r.hcf),f0(g.hydro-(g.lds||0))+' GWh');if(g.lds)h+=row('Pumped hydro, dry year top-up',f0(g.lds)+' GWh');
   if(c.geo)h+=row('Geothermal '+f0(c.geo)+' MW × 90%',f0(g.geo)+' GWh');h+=row('Wind '+f0(c.wind)+' MW × '+pct(cf.wind),f0(g.wind)+' GWh')+row('Solar '+f0(c.solar)+' MW × '+pct(cf.solar),f0(g.solar)+' GWh');
   if(g.exp>1)h+=row('Exported over the grid link','−'+f0(g.exp)+' GWh');if(g.curtail>1)h+=row('Spilled with nowhere to go','−'+f0(g.curtail)+' GWh','dn');h+=row('Gap left to fill',f0(r.gap0)+' GWh');if(g.imp>1)h+=row('Imported (up to '+f0(r.lim.imp)+')',f0(g.imp)+' GWh at '+(r.ef||.1).toFixed(2)+' t');
-  [['bio','Biomass'],['gas','Gas'],['coal','Coal']].forEach(([x,n])=>{if(r.lim[x]>1)h+=row(n+' (up to '+f0(r.lim[x])+')',f0(g[x])+' GWh')});if(g.unserved>1)h+=row('Unserved',f0(g.unserved)+' GWh','dn');
+  [['bio','Biomass'],['gas',sc.gasName||'Gas'],['coal','Coal']].forEach(([x,n])=>{if(r.lim[x]>1)h+=row(n+' (up to '+f0(r.lim[x])+')',f0(g[x])+' GWh')});if(g.unserved>1)h+=row('Unserved',f0(g.unserved)+' GWh','dn');
   return h+tot('Demand',f0(r.demand)+' GWh')+'<div class="note">MW × capacity factor × 8,760 hours. Fuel fills the gap in the order biomass, gas, coal.</div>'}
- if(k==='price'){const q=v=>f1(v/.8);return head('Power price, end of '+r.year)+row('2026 level','100')+row('Energy mix ($'+Math.round(r.PP.energy)+' vs $'+Math.round(S.k.PB)+' a MWh)',q(r.PP.energy-S.k.PB))+(r.PP.scarcity>.1?row('Scarcity (thin margin)',q(r.PP.scarcity)):'')+(r.PP.network?row('Network upgrades',q(r.PP.network)):'')+(r.PP.storage?row('Storage and peakers',q(r.PP.storage)):'')+(r.PP.shortage?row('Shortage',q(r.PP.shortage)):'')+tot('Index',Math.round(r.price))+`<div class="note">2026 is 100. Fossil generation costs fuel plus $${Math.round(r.cp)} a tonne of carbon.</div>`}
+ if(k==='price'){const q=v=>f1(sc.script?v/S.k.PB*100:v/.8);return head('Power price, end of '+r.year)+row('2026 level','100')+row('Energy mix ($'+Math.round(r.PP.energy)+' vs $'+Math.round(S.k.PB)+' a MWh)',q(r.PP.energy-S.k.PB))+(r.PP.scarcity>.1?row('Scarcity (thin margin)',q(r.PP.scarcity)):'')+(r.PP.network?row('Network upgrades',q(r.PP.network)):'')+(r.PP.storage?row('Storage and peakers',q(r.PP.storage)):'')+(r.PP.shortage?row('Shortage',q(r.PP.shortage)):'')+tot('Index',Math.round(r.price))+`<div class="note">2026 is 100. Fossil generation costs fuel plus $${Math.round(r.cp)} a tonne of carbon.</div>`}
  if(k==='funds'){const f=r.BF;if(!f)return head('Council funds')+row('Starting funds',money(S.budget))+'<div class="note">Revenue of about '+money(sc.rev)+' a year arrives at the end of each year.</div>';
   return head('Council funds in '+r.year)+row('Start of year',money(f.start))+(f.projects?row('Projects approved',money(f.projects)):'')+(f.incidents?row('Incident decisions',money(f.incidents)):'')+(f.cofund?row('National co-funding',money(f.cofund)):'')+(f.storm?row('Storm repairs',money(f.storm)):'')+row('Rates revenue',money(f.revenue))+(f.levy?row('Levy and road charging',money(f.levy)):'')+(f.export?row('Power exports and new industry',money(f.export)):'')+(f.interest?row('Interest on borrowing',money(f.interest)):'')+(f.bond?row('Bond interest',money(f.bond)):'')+tot('End of year',money(f.end))+row('Approved for '+S.year,money(-planCost()))}
  if(k==='live2')return TIP('live');
- if(k.startsWith('sec:')){const x=k.slice(4),E=sc.E;const F={elec:()=>(g.imp?row('Imports '+f0(g.imp)+' GWh × '+(r.ef||.1).toFixed(2)+' t',f0(g.imp*(r.ef||.1))+' kt'):'')+row('Gas '+f0(g.gas)+' GWh × 0.45 t',f0(g.gas*.45)+' kt')+row('Coal '+f0(g.coal)+' GWh × 0.95 t',f0(g.coal*.95)+' kt')+(g.bio?row('Biomass '+f0(g.bio)+' GWh × 0.03 t',f0(g.bio*.03)+' kt'):''),
+ if(k.startsWith('sec:')){const x=k.slice(4),E=sc.E;const F={elec:()=>(g.imp?row('Imports '+f0(g.imp)+' GWh × '+(r.ef||.1).toFixed(2)+' t',f0(g.imp*(r.ef||.1))+' kt'):'')+row((sc.gasName||'Gas')+' '+f0(g.gas)+' GWh × '+(sc.gasEF||.45)+' t',f0(g.gas*(sc.gasEF||.45))+' kt')+row('Coal '+f0(g.coal)+' GWh × 0.95 t',f0(g.coal*.95)+' kt')+(g.bio?row('Biomass '+f0(g.bio)+' GWh × 0.03 t',f0(g.bio*.03)+' kt'):''),
    light:()=>row('2026 level',f0(E.light)+' kt')+row('× petrol cars',pct(1-sh.ev))+row('× trips still by car',pct(1-sh.modeShift)),
    heavy:()=>row('2026 level',f0(E.heavy)+' kt')+row('× diesel trucks',pct(1-sh.heavy))+(sh.rail?row('× rail saving',pct(1-sh.rail)):'')+(sh.biofuel?row('× biofuel blend','88%'):''),
    ind:()=>row('Low heat '+f0(E.low)+' kt × fossil share',pct(1-sh.lowElec-sh.lowBio-(sh.lowGeo||0)))+row('High heat '+f0(E.hi)+' kt × fossil share',pct(1-sh.hiH2-sh.ccs))+(sh.effic?row('× efficiency',pct(1-sh.effic)):''),
@@ -673,7 +738,7 @@ function TIP(k){const r=last(S),b=last(B),sc=S.sc,c=r.cap,sh=r.sh,g=r.g,L=r.L;
  if(k.startsWith('tech:')){const x=k.slice(5),t=S.techSrc[x];return head(TECH[x].name)+row('Starting readiness',f0(t.start)+'%')+row('Global progress, 2.5 a year','+'+f0(t.global))+(t.research?row('Council research','+'+f0(t.research)):'')+(t.events?row('Breakthroughs and trials','+'+f0(t.events)):'')+tot('Readiness',Math.round(S.tech[x])+'%')+`<div class="note">${S.tech[x]>=70?'Unlocked.':'Unlocks at 70%. At the global pace alone that is about '+(S.year+Math.ceil((70-S.tech[x])/2.5))+'.'}</div>`}
  return ''}
 const tipEl=()=>$('tip');let tipFor=null;
-function showTip(el){const html=TIP(el.dataset.tip);if(!html)return;const t=tipEl();t.innerHTML=html;t.hidden=false;tipFor=el;placeTip(el.getBoundingClientRect())}
+function showTip(el){const html=TIP(el.dataset.tip);if(!html)return;if(TUT)TUT.ev('tip:'+el.dataset.tip);const t=tipEl();t.innerHTML=html;t.hidden=false;tipFor=el;placeTip(el.getBoundingClientRect())}
 function placeTip(rc){const t=tipEl(),w=t.offsetWidth,h=t.offsetHeight;let x=rc.left,y=rc.bottom+6;if(x+w>innerWidth-8)x=innerWidth-8-w;if(x<8)x=8;if(y+h>innerHeight-8)y=rc.top-6-h;if(y<8)y=8;t.style.left=x+'px';t.style.top=y+'px'}
 function hideTip(){tipEl().hidden=true;tipFor=null}
 document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const el=e.target.closest('[data-tip]');if(el&&el!==tipFor)showTip(el)});
@@ -710,11 +775,11 @@ function advisors(){const r=last(S),sc=S.sc,after=S.budget-planCost(),ne=nextEle
  else if(S.heavy<.5&&S.tech.trucks>=70)o.tra=['Electric trucks are ready. The freight corridor is the biggest transport cut left.',['port']];
  else o.tra=['Cars and vans are '+evNow+'% electric. The fleet turns over slowly, so much of the remaining cut will come with time.',['chargers','cbd']];
  const lowLeft=1-S.lowElec-S.lowBio-S.lowGeo-S.lowLock,indF=(sc.E.low*(1-S.lowElec-S.lowBio-S.lowGeo)+sc.E.hi*(1-S.hiH2-S.ccs))/(sc.E.low+sc.E.hi);
- if(S.year<2030&&indF>.5)o.ind=['From 2030 dairy buyers will pay less for product made with coal heat. The penalty grows every year after that.',['park']];
+ if(S.year<2030&&indF>.5)o.ind=[S.key==='tut'?'From 2030 seafood buyers will pay less for fish processed with diesel heat.':'From 2030 dairy buyers will pay less for product made with coal heat. The penalty grows every year after that.',['park']];
  else if(r.g.curtail>150&&S.green<3)o.ind=['There is '+f0(r.g.curtail)+' GWh of spare power going to waste. A new industry or more factory electrification would use it.',['h2hub','park']];
  else if(lowLeft>.2&&r.peak>S.network*.8)o.ind=['Factories are ready to electrify, but a heat pump project adds about '+Math.round(sc.L.low*.12/8.76*sc.pf)+' MW at peak. They need network room first.',['substation','park']];
  else if(lowLeft>.2)o.ind=['Low-temperature heat is '+pct(S.lowElec+S.lowBio+S.lowGeo)+' converted. Each heat pump project cuts about '+f0(sc.E.low*.12)+' kt for $20M, the best value in industry.'+(S.key==='rural'&&S.lowGeo<.3?' Direct geothermal steam avoids adding grid load.':''),['park'].concat(S.key==='rural'?['geofield']:[])];
- else if(S.lowLock>0)o.ind=['The boiler locked into coal will keep emitting about '+f0(sc.E.low*S.lowLock)+' kt a year. Only a later replacement can remove it.',['park']];
+ else if(S.lowLock>0)o.ind=['The boiler locked into '+(S.key==='tut'?'diesel':'coal')+' will keep emitting about '+f0(sc.E.low*S.lowLock)+' kt a year. Only a later replacement can remove it.',['park']];
  else if(S.hiH2<.6&&S.tech.h2<70)o.ind=['High-temperature heat cannot use heat pumps. Hydrogen is at '+Math.round(S.tech.h2)+'% readiness, and research brings it forward.',['uni','h2hub']];
  else o.ind=['The cement works emits CO2 from limestone itself. Only carbon capture removes that part.',['cement']];
  if(after<-60)o.fin=['After this plan the council would owe '+money(-after)+'. Interest at 6% would take about '+money(-after*.06)+' a year from future budgets.',['council']];
@@ -727,7 +792,7 @@ function advisors(){const r=last(S),sc=S.sc,after=S.budget-planCost(),ne=nextEle
  if(r.approval<45&&ne-S.year<=1)o.com=['Approval is '+Math.round(r.approval)+'% with the election in '+ne+'. Hold controversial moves until after the vote, or fund a roadshow.',['council']];
  else if(contro>=4)o.com=['People will push back on part of this plan. Expect approval to dip for two or three years before it recovers.',['council']];
  else if(S.year>2028&&ELECTION(S.year-1))o.com=['The election is behind us. This is the best window for decisions that are necessary but unpopular.',['council']];
- else if(sc.cold>1&&S.bld<.5)o.com=['Winters here are cold and many homes still burn coal. Heat pump grants are the change people would feel most.',['suburbs']];
+ else if(sc.cold>1&&S.bld<.5)o.com=['Winters here are cold and many homes still burn '+(S.key==='tut'?'diesel and LPG':'coal')+'. Heat pump grants are the change people would feel most.',['suburbs']];
  else if(r.live<70)o.com=['Households are feeling the cost of living. Heat pump grants, warm homes and better buses are the changes they notice most.',['suburbs','cbd']];
  else o.com=['Support holds while bills stay steady and the lights stay on. One blackout costs more approval than any single project.',['council']];
  const gap=r.E-TGT(r.year),lk=Object.keys(TECH).filter(k=>S.tech[k]<70).sort((a,b)=>S.tech[a]-S.tech[b]);
@@ -738,43 +803,43 @@ function advisors(){const r=last(S),sc=S.sc,after=S.budget-planCost(),ne=nextEle
 // ---------- HUD, BOARD, TABS ----------
 function hud(){const r=last(S),b=last(B),ch=1-r.E/E0(),ne=nextElection(S.year),cr=Math.round(ch*100),st=stress(S);
  const stt=(l,v,g,cls,tip,click)=>`<button class="st" data-tip="${tip}" ${click?`data-explain="${click}"`:''}><div class="l">${l} <span class="q">i</span></div><div class="num ${cls||''}">${v}</div><div class="g">${g}</div></button>`;
- $('hud').innerHTML=`<div class="brand"><b>Project Net Zero</b><span>${S.sc.name} · ${S.sc.type} · ${mode==='choose'?'preview':'turn '+(S.year-2026)+' of 24'} · <button class="link srclink" id="srcBtn">Sources</button></span></div><div class="yr">${S.year}</div>`+
+ $('hud').innerHTML=`<div class="brand"><b>Project Net Zero</b><span>${S.sc.name} · ${S.sc.type} · ${mode==='choose'?'preview':S.sc.script?'practice year '+Math.min(3,S.year-2026)+' of 3':'turn '+(S.year-2026)+' of 24'} · <button class="link srclink" id="srcBtn">Sources</button></span></div><div class="yr">${S.year}</div>`+
  stt('Emissions',f0(r.E)+' kt',(cr>0?'−':cr<0?'+':'')+Math.abs(cr)+'% · target '+f0(TGT(r.year)),ch>0?'up':'','E')+
  stt('Economy',r.econ.toFixed(1),'Do nothing '+b.econ.toFixed(1),'','econ')+stt('Liveability',r.live.toFixed(1),'Do nothing '+b.live.toFixed(1),'','live')+
  stt('Approval',Math.round(r.approval)+'%','Election '+ne+', need 40%',r.approval<44?'dn':'','appr')+
  stt('Reserve margin',pct(r.margin),'Dry-year check '+pct(st.margin)+(st.g.unserved>1?', energy short':''),r.margin<.15||st.margin<0||st.g.unserved>1?'dn':'','margin','firm')+
- stt('Lake storage',Math.round(r.store!=null?r.store:S.store)+'%','Lakes refill in normal years',(r.store||S.store)<40?'dn':'','store')+
+ (S.sc.cap.hydro?stt('Lake storage',Math.round(r.store!=null?r.store:S.store)+'%','Lakes refill in normal years',(r.store||S.store)<40?'dn':'','store'):'')+
  stt('Power price',Math.round(r.price),'Do nothing '+Math.round(b.price),r.price>115?'dn':'','price')+
  stt('Council funds',money(S.budget),'After plan '+money(S.budget-planCost()),S.budget-planCost()<0||S.budget-planCost()>150?'dn':'','funds')}
 function tabbar(){if(mode==='choose'){$('tabbar').innerHTML=`<span class="note" style="flex:1">Previewing ${S.sc.name}. Choose a region on the right, then start.</span><button class="btn" id="startGame2">Start as mayor of ${S.sc.name}</button>`;return}
  const open_=incs.filter(i=>picks[i.id]==null).length,over=S.lost||S.year>2050;
- $('tabbar').innerHTML=CATS.map(([k,n])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===tab}" style="--tc:var(--c-${k})"><svg viewBox="-12 -12 24 24"><circle r="12" fill="var(--c-${k})"/><path d="${ICON[k]}" ${k==='grid'?'fill="#fff"':'fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"'}/></svg><span>${n}</span></button>`).join('')+
+ $('tabbar').innerHTML=CATS.map(([k,n])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===tab}" ${TUT&&TUT.locked(k)?'data-locked="1"':''} style="--tc:var(--c-${k})"><svg viewBox="-12 -12 24 24"><circle r="12" fill="var(--c-${k})"/><path d="${ICON[k]}" ${k==='grid'?'fill="#fff"':'fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"'}/></svg><span>${n}</span></button>`).join('')+
  `<div class="spacer"></div><button class="btn ghost" id="helpBtn" aria-label="How to play">?</button><button class="btn ghost" id="repBtn">Reports</button><span class="ap" aria-label="${AP-plan.length} actions left">${[0,1,2].map(i=>`<i class="${i<plan.length?'u':''}"></i>`).join('')}</span>${over?'<button class="btn" id="finBtn">Final analysis</button>':`<button class="btn" id="endBtn" ${open_?'disabled':''}>${open_?open_+' incident'+(open_>1?'s':'')+' open':'End '+S.year}</button>`}`}
 function actCard(id){const a=A[id],n=plan.filter(i=>i===id).length,w=why(id),c=costOf(id,S),bt=a.build?(a.build===1?'Ready next year':'Ready in '+a.build+' years'):'Takes effect this year';
  return`<div class="act ${n?'on':''}"><h4>${nm(a,S)}</h4><div class="meta"><span class="pill">${c<0?'+$'+(-c)+'M':c?'$'+c+'M':'No cost'}</span><span class="pill">${bt}</span>${n?`<span class="pill">Planned ×${n}</span>`:''}</div><div class="meta">${fxOf(id).map(x=>`<span class="fx">${x}</span>`).join('')}</div><p>${dsc(a,S)}</p><p class="tr">${a.trade}</p>${w&&!n?`<p class="lock">${w}</p>`:''}<div class="row2"><button class="btn sm" data-add="${id}" ${w?'disabled':''}>Approve</button>${n?`<button class="btn sm ghost" data-rm="${id}">Withdraw</button>`:''}</div></div>`}
-function siteState(k){const c=S.cap;return{ridge:`${c.wind} MW of wind installed.`,farm:`${c.solar} MW of solar installed.`,geofield:`${c.geo} MW of geothermal power installed, out of about ${S.sc.geoMax} MW the field can support.${S.lowGeo?' Direct steam supplies '+pct(S.lowGeo)+' of low-temperature factory heat.':''}`,substation:`Network limit ${f0(S.network)} MW after ${S.netUp} upgrade${S.netUp===1?'':'s'}. Batteries ${c.battery} MW. Demand response ${S.dr} MW.`,lake:`${c.hydro} MW hydro. Pumped storage ${c.lds} MW.${S.lakeRule?' Winter lake level rules in force.':''}`,station:`Coal ${c.coal} MW. Biomass ${c.bio} MW.`,gasplant:`Gas ${c.gas} MW plus ${c.peaker} MW of peakers.${S.sc.gasField?' Gas supply at '+pct(S.gasAvail)+' of 2026.':''}`,cbd:`Trips shifted from cars ${pct(S.modeShift)}.`,chargers:`${pct(S.ev)} of cars and vans are electric.`,port:`${pct(S.heavy)} of trucks are electric.${S.rail?' Rail cuts freight emissions by '+pct(S.rail)+'.':''}${S.biofuel?' Biofuel blend in force.':''}`,roofs:`${S.roofSolar} MW of community rooftop solar.`,park:`Low-temperature heat ${pct(S.lowElec)} electric, ${pct(S.lowBio)} biomass${S.lowLock?', '+pct(S.lowLock)+' locked into coal':''}.`,h2hub:`${pct(S.hiH2)} of high heat uses hydrogen.${S.green?' '+S.green+' new industr'+(S.green>1?'ies use':'y uses')+' spare power.':''} Spare power last year ${f0(S.spill)} GWh.`,cement:S.ccs?'Carbon capture is running.':'No capture yet.',suburbs:`${pct(S.bld)} of building heating is electric.`,newhousing:S.noGas?'New homes are all-electric.':'New homes can still use fossil heating.',uni:Object.entries(TECH).map(([t,v])=>v.name+' '+Math.round(S.tech[t])+'%').join('. ')+'.',council:`${S.levy?'Climate levy in force. ':''}Bond debt ${money(S.bondDebt)}.`,link:`Link capacity ${f0(S.link)} MW. Last year it imported ${f0(last(S).g.imp)} GWh and exported ${f0(last(S).g.exp)} GWh.`,coast:S.adapt||S.floodWall?`Storm damage reduced by ${pct(1-(S.floodWall?.5:1)*(1-.25*S.adapt))}.`:'No flood defences yet.'}[k]||''}
+function siteState(k){const c=S.cap;return{ridge:`${c.wind} MW of wind installed.`,farm:`${c.solar} MW of solar installed.`,geofield:`${c.geo} MW of geothermal power installed, out of about ${S.sc.geoMax} MW the field can support.${S.lowGeo?' Direct steam supplies '+pct(S.lowGeo)+' of low-temperature factory heat.':''}`,substation:`Network limit ${f0(S.network)} MW after ${S.netUp} upgrade${S.netUp===1?'':'s'}. Batteries ${c.battery} MW. Demand response ${S.dr} MW.`,lake:`${c.hydro} MW hydro. Pumped storage ${c.lds} MW.${S.lakeRule?' Winter lake level rules in force.':''}`,station:`Coal ${c.coal} MW. Biomass ${c.bio} MW.`,gasplant:`${S.sc.gasName||'Gas'} ${c.gas} MW plus ${c.peaker} MW of peakers.${S.sc.gasField?' Gas supply at '+pct(S.gasAvail)+' of 2026.':''}`,cbd:`Trips shifted from cars ${pct(S.modeShift)}.`,chargers:`${pct(S.ev)} of cars and vans are electric.`,port:`${pct(S.heavy)} of trucks are electric.${S.rail?' Rail cuts freight emissions by '+pct(S.rail)+'.':''}${S.biofuel?' Biofuel blend in force.':''}`,roofs:`${S.roofSolar} MW of community rooftop solar.`,park:`Low-temperature heat ${pct(S.lowElec)} electric, ${pct(S.lowBio)} biomass${S.lowLock?', '+pct(S.lowLock)+' locked into coal':''}.`,h2hub:`${pct(S.hiH2)} of high heat uses hydrogen.${S.green?' '+S.green+' new industr'+(S.green>1?'ies use':'y uses')+' spare power.':''} Spare power last year ${f0(S.spill)} GWh.`,cement:S.ccs?'Carbon capture is running.':'No capture yet.',suburbs:`${pct(S.bld)} of building heating is electric.`,newhousing:S.noGas?'New homes are all-electric.':'New homes can still use fossil heating.',uni:Object.entries(TECH).map(([t,v])=>v.name+' '+Math.round(S.tech[t])+'%').join('. ')+'.',council:`${S.levy?'Climate levy in force. ':''}Bond debt ${money(S.bondDebt)}.`,link:`Link capacity ${f0(S.link)} MW. Last year it imported ${f0(last(S).g.imp)} GWh and exported ${f0(last(S).g.exp)} GWh.`,coast:S.adapt||S.floodWall?`Storm damage reduced by ${pct(1-(S.floodWall?.5:1)*(1-.25*S.adapt))}.`:'No flood defences yet.'}[k]||''}
 function board(){let h='';
  if(mode==='choose'){$('board').innerHTML=chooseBoard();return}
- if(sel&&sel.site){const st=SITES[sel.site];h=`<button class="back" data-back="1">← Council agenda</button><h2>${sv(st.name)}</h2><p class="note">${sv(st.about)}</p><p>${siteState(sel.site)}</p>`+siteActs(sel.site).sort((a,b)=>(A[b].sec===tab)-(A[a].sec===tab)).map(actCard).join('');
+ if(sel&&sel.site){const st=SITES[sel.site];h=`<button class="back" data-back="1">← Council agenda</button><h2>${siteNm(sel.site)}</h2><p class="note">${siteAb(sel.site)}</p><p>${siteState(sel.site)}</p>`+siteActs(sel.site).sort((a,b)=>(A[b].sec===tab)-(A[a].sec===tab)).map(actCard).join('');
   if(siteActs(sel.site).some(id=>A[id].sec==='grid'))h+=`<button class="link" data-explain="firm">How firm capacity is worked out</button>`;
   const ps=S.pipe.filter(p=>p.site===sel.site);if(ps.length)h+=`<h3>Under construction here</h3><ul class="chipl">${ps.map(p=>`<li>${p.name}<span class="note">${p.done}</span></li>`).join('')}</ul>`}
- else if(sel&&sel.inc){const inc=incs.find(i=>i.id===sel.inc);h=`<button class="back" data-back="1">← Council agenda</button><h2>${inc.title}</h2><p class="note">${sv(SITES[inc.site].name)}. Incidents need a decision before the year can end.</p>`+incCard(inc)}
+ else if(sel&&sel.inc){const inc=incs.find(i=>i.id===sel.inc);h=`<button class="back" data-back="1">← Council agenda</button><h2>${inc.title}</h2><p class="note">${siteNm(inc.site)}. Incidents need a decision before the year can end.</p>`+incCard(inc)}
  else if(sel&&sel.evt!=null){h=`<button class="back" data-back="1">← Council agenda</button>`+evtCard(lastCodes[sel.evt])}
  else{const open_=incs.filter(i=>picks[i.id]==null);
   h=`<h2>Council agenda, ${S.year}</h2><p class="note">Pick a category below to light up building sites, then tap a pin. Red triangles need a decision. Coloured labels report what happened last year, so tap one to learn why.</p>`;
   h+=`<h3>Needs a decision (${open_.length})</h3>`+incs.map(incCard).join('');
-  h+=`<h3>Advisors</h3><p class="note">The advisor for the selected tab is listed first.</p>`+advisors().map(a=>`<div class="adv"><span class="av" style="background:${a.col}">${a.n.split(' ').map(x=>x[0]).join('')}</span><div><b>${a.n}</b> <span class="note">${a.role}</span><p>${a.t}</p>${a.sites.filter(siteOn).length?`<div class="row2">${a.sites.filter(siteOn).map(k=>`<button class="link" data-show="${k}">${sv(SITES[k].name)}</button>`).join('')}</div>`:''}</div></div>`).join('');
+  h+=`<h3>Advisors</h3><p class="note">The advisor for the selected tab is listed first.</p>`+advisors().map(a=>`<div class="adv"><span class="av" style="background:${a.col}">${a.n.split(' ').map(x=>x[0]).join('')}</span><div><b>${a.n}</b> <span class="note">${a.role}</span><p>${a.t}</p>${a.sites.filter(siteOn).length?`<div class="row2">${a.sites.filter(siteOn).map(k=>`<button class="link" data-show="${k}">${siteNm(k)}</button>`).join('')}</div>`:''}</div></div>`).join('');
   h+=`<h3>Approved this year (${plan.length} of ${AP})</h3>`+(plan.length?`<ul class="chipl">${plan.map((id,i)=>`<li><span>${nm(A[id],S)} <span class="note">${costOf(id,S)<0?'+$'+(-costOf(id,S)):'$'+costOf(id,S)}M</span></span><button class="x" data-rmi="${i}" aria-label="Withdraw">✕</button></li>`).join('')}</ul>`:'<p class="note">Nothing approved yet. Ending the year now means doing nothing.</p>');
   if(S.pipe.length)h+=`<h3>Under construction</h3><ul class="chipl">${S.pipe.map(p=>`<li>${p.name}<span class="note">${p.done}</span></li>`).join('')}</ul>`;
   if(lastCodes.length)h+=`<h3>Last year's reports</h3><div class="row2">${lastCodes.map((c,i)=>`<button class="evbtn ${c.tone}" data-evt="${i}">${c.code==='done'?'New: '+(SHORT[c.id]||'project'):c.label}</button>`).join('')}</div>`}
  $('board').innerHTML=h}
-function evtCard(c){if(!c)return'';const site=sv((SITES[c.site]||SITES.council).name);
+function evtCard(c){if(!c)return'';const site=siteNm(SITES[c.site]?c.site:'council');
  if(c.code==='done'){const id=c.id;return`<h2>New: ${SHORT[id]||'project'}</h2><p class="note">${site}</p><p>${c.name} finished construction last year.</p><h3>What it changes</h3><ul>${fxOf(id).map(x=>`<li>${x}</li>`).join('')}</ul>`}
  const d=c.det||{};return`<h2>${c.label}</h2><p class="note">${site}. ${c.tone==='bad'?'A problem last year.':c.tone==='good'?'Good news last year.':'For your information.'}</p>
  ${d.cause?`<h3>Why it happened</h3><p>${d.cause}</p>`:''}${d.impact?`<h3>What it did</h3><ul>${d.impact.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
  ${d.who?`<h3>Who responds</h3><p>${d.who}</p>`:''}${d.levers?`<h3>What your policies can change</h3><ul>${d.levers.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}`}
 function incCard(inc){const p=picks[inc.id];return`<div class="inc"><h4>${inc.title}</h4><p>${inc.text}</p>${inc.opts.map((o,j)=>`<button class="opt ${p===j?'on':''}" data-inc="${inc.id}" data-opt="${j}"><b>${o.t}</b>${o.d}</button>`).join('')}</div>`}
-function render(){drawMap();hud();tabbar();board()}
+function render(){drawMap();hud();tabbar();board();if(TUT)TUT.draw()}
 
 // ---------- REPORTS ----------
 function rowBar(lab,v,max,col,txt,mk,tip){return`<div class="row ${tip?'hv':''}" ${tip?`data-tip="${tip}" tabindex="0"`:''}><span>${lab}${tip?' <span class="q">i</span>':''}</span><div class="bar"><b style="width:${Math.min(100,v/max*100)}%;background:${col}"></b>${mk!=null?`<span class="mk" style="left:${Math.min(99,mk/max*100)}%"></span>`:''}</div><span class="v">${txt}</span></div>`}
@@ -844,8 +909,8 @@ function sources(){open(`<div class="mhead"><h2>Sources and assumptions</h2><but
 // ---------- TURN FLOW ----------
 function cmpTable(r,b){return`<table class="cmp"><tr><th></th><th>Your plan</th><th>Do nothing</th></tr><tr><td>Emissions, kt</td><td>${f0(r.E)}</td><td>${f0(b.E)}</td></tr><tr><td>Economy</td><td>${r.econ.toFixed(1)}</td><td>${b.econ.toFixed(1)}</td></tr><tr><td>Liveability</td><td>${r.live.toFixed(1)}</td><td>${b.live.toFixed(1)}</td></tr><tr><td>Approval</td><td>${Math.round(r.approval)}%</td><td>${Math.round(b.approval)}%</td></tr><tr><td>Reserve margin</td><td>${pct(r.margin)}</td><td>${pct(b.margin)}</td></tr><tr><td>Power price</td><td>${Math.round(r.price)}</td><td>${Math.round(b.price)}</td></tr></table>`}
 let back=null;
-function open(html,cls){hideTip();$('mbox').innerHTML=html;$('mbox').className='box '+(cls||'');$('modal').classList.add('open');const b=$('mbox').querySelector('button');if(b)b.focus()}
-function close(){hideTip();if(back){const m=back;back=null;open(m.html);m.after();return}$('modal').classList.remove('open')}
+function open(html,cls){hideTip();$('mbox').innerHTML=html;$('mbox').className='box '+(cls||'');$('modal').classList.add('open');const b=$('mbox').querySelector('button');if(b)b.focus();if(TUT)TUT.draw()}
+function close(){hideTip();if(back){const m=back;back=null;open(m.html);m.after();return}$('modal').classList.remove('open');if(TUT){TUT.ev('close');TUT.draw()}}
 function endYear(){if(incs.some(i=>picks[i.id]==null))return;const y=S.year,choices=incs.map(i=>({inc:i,opt:i.opts[picks[i.id]]}));
  const decided=choices.map(c=>c.inc.title+'. '+c.opt.t+'.');
  const res=step(S,plan,seed,false,choices),bres=step(B,[],seed,true,[]);plan=[];sel=null;evSel=null;lastCodes=res.codes;
@@ -858,8 +923,8 @@ function endYear(){if(incs.some(i=>picks[i.id]==null))return;const y=S.year,choi
  if(top.length)html+=`<p class="note">Biggest changes to the economy target this year. ${top.map(([k,v])=>EPL[k]+' '+f1(v)).join('. ')}. Hover over the numbers at the top of the screen for full breakdowns.</p>`;
  if(res.elect)html+=`<div class="tip"><b>Local election ${y}</b>${res.elect.won?'You were re-elected with '+Math.round(res.elect.approval)+'% approval.':'You lost the election with '+Math.round(res.elect.approval)+'% approval. The new council pauses your programme.'}${bres.elect&&!bres.elect.won?' A do-nothing mayor would have been voted out this year.':''}</div>`;
  const over=S.lost||S.year>2050;if(!over)newYear();render();
- html+=`<div class="row2" style="margin-top:12px"><button class="btn" id="cont">${over?'See final results':'Go to '+S.year}</button></div>`;open(html);
- $('cont').onclick=()=>{if(over)finale();else close()}}
+ html+=`<div class="row2" style="margin-top:12px"><button class="btn" id="cont">${over?'See final results':'Go to '+S.year}</button></div>`;open(html);if(TUT)TUT.ev('review');
+ $('cont').onclick=()=>{if(TUT&&TUT.cont()){return}if(over)finale();else close()}}
 function finale(){const r=last(S),b=last(B),sc=scoreRun(S,B),P=sc.P,H=S.hist.slice(1),HB=B.hist.slice(1);
  const saved=S.hist.reduce((a,h,i)=>a+(B.hist[i]?B.hist[i].E-h.E:0),0),spent=Object.values(S.spentBy).reduce((a,c)=>a+c,0);
  const title=S.lost?'Voted out in '+S.lost:sc.total>=85?'A transition that held together':sc.total>=70?'Solid progress with rough edges':sc.total>=50?'Partial progress':'The region stayed stuck';
@@ -906,6 +971,11 @@ function help(first){open(`<h2>${first?'Welcome, Mayor of '+S.sc.name:'How to pl
 function showPreview(){}
 // ---------- EVENTS ----------
 function act(t){
+ if(t.dataset.tc){if(TUT)TUT.btn(t.dataset.tc);return}
+ if(t.dataset.tut){startTut(t.dataset.tut);return}
+ if(TUT&&!TUT.gate(t))return;
+ act0(t);if(TUT)TUT.after(t)}
+function act0(t){
  if(t.dataset.region){preview(t.dataset.region);return}
  if(t.id==='startGame'||t.id==='startGame2'){startGame();return}
  if(t.id==='srcBtn'){sources();return}
@@ -926,7 +996,178 @@ function act(t){
 document.addEventListener('click',e=>{const t=e.target.closest('button,.pin,[data-tip]');if(!t){hideTip();return}if(t.closest('#mbox')&&!t.dataset.explain&&!t.dataset.tip)return;act(t)});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('pin')){e.preventDefault();act(e.target)}
  if(e.key==='Escape'){hideTip();if($('modal').classList.contains('open')&&($('go')||$('closeR')))close()}});
+// ---------- TUTORIAL ----------
+const TUT_STYLES=[['A','Council briefing','Your six advisors take turns showing you their part of the council, one step at a time.'],['B','Harbourmaster\'s tour','Hana, the island harbourmaster, sets a few goals each year. Do them in any order and ask her for help.'],['C','Learn by doing','You play each year first. Afterwards Hana explains what happened and why.']];
+const GUIDE={k:'hana',n:'Hana Tipene',role:'Harbourmaster and your guide',col:'#1d5f73'};
+const WHO=k=>k==='hana'?GUIDE:ADV.find(a=>a.k===k)||GUIDE;
+const tav=w=>`<span class="tav" style="background:${w.col}">${w.k==='hana'?'<svg viewBox="-12 -12 24 24" width="22" height="22" aria-hidden="true"><path d="M0 -8v15M-6 -3h12M-8 3c2 5 14 5 16 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cy="-9" r="2.2" fill="none" stroke="#fff" stroke-width="1.8"/></svg>':w.n.split(' ').map(x=>x[0]).join('')}</span>`;
+const pinSvg=(col,ic,extra)=>`<svg viewBox="-22 -22 44 44" width="30" height="30" aria-hidden="true"><circle r="17" fill="${col}" stroke="#fff" stroke-width="2.5"/><path d="${ic}" fill="#fff"/>${extra||''}</svg>`;
+function legendHTML(){const bolt=ICON.grid;return`<div class="tleg">
+ <div>${pinSvg('var(--c-grid)',bolt)}<span>A site you can build on. Pins only show for the tab you have open.</span></div>
+ <div>${pinSvg('var(--c-grid)',bolt,'<circle cx="14" cy="-14" r="8" fill="var(--sea)" stroke="#fff" stroke-width="1.5"/><text x="14" y="-10.5" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">1</text>')}<span>The number shows projects you have approved there this year.</span></div>
+ <div><svg viewBox="-20 -22 40 40" width="30" height="30" aria-hidden="true"><path d="M0 -18L16 10H-16Z" fill="#e0532a" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><text y="6" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">!</text></svg><span>An incident. Decide it before the year can end. It turns grey once decided.</span></div>
+ <div><svg viewBox="-16 -16 32 32" width="30" height="30" aria-hidden="true"><defs><pattern id="thatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#f2b705"/><rect width="3" height="6" fill="#2b2b2b"/></pattern></defs><rect x="-12" y="-6" width="24" height="16" fill="url(#thatch)" stroke="#333"/><path d="M-9 -6V-14H12" stroke="#d29a00" stroke-width="2.5" fill="none"/></svg><span>Under construction, with the year it will be ready.</span></div>
+ <div><span class="tchips"><i style="background:#2b8a3e"></i><i style="background:#e0532a"></i><i style="background:#4f6470"></i></span><span>Reports of last year. Green is good news, red is a problem and grey is for information. Tap one to learn why.</span></div>
+ <div><span class="ap tapd"><i class="u"></i><i></i><i></i></span><span>Approvals used this year, out of three.</span></div>
+ <div><span><span class="q tq">i</span></span><span>Hover over or tap anything marked i for a full breakdown.</span></div></div>`}
+const ENDHTML=`<p>Here is what you need to know before you choose a region.</p>
+ <h4>How the game can end early</h4><p>Elections are held every three years from 2028. If your approval is below 40% at an election you are voted out, and the game ends there. That is the only way to lose before 2050.</p>
+ <h4>What pulls approval down</h4><p>Blackouts, deep debt, a large pile of unspent money and controversial decisions. Rising power prices and a weak economy also count against you.</p>
+ <h4>How you are scored</h4><p>If you reach 2050 you get a score out of 100 for emissions, economy, liveability, reliability, elections and efficiency. The final analysis shows what your run teaches.</p>`;
+const g=(id,t,tg,test,done,prog)=>({id,t,tg,test,done,prog});
+const isSec=(e,secs)=>e.startsWith('add:')&&A[e.slice(4)]&&secs.includes(A[e.slice(4)].sec);
+const tabsSeen=T=>new Set([...T.stepLog].filter(x=>x.startsWith('tab:'))).size;
+const TILE=k=>`#hud [data-tip="${k}"]`;
+function SCRIPT(v){const st=[];const s=(r,w,h,t,o)=>st.push(Object.assign({r,w,h,t},o||{}));
+ const review=(r,last)=>{s(r,'cli','The year in review','This table compares your island with one where the council did nothing. Both face the same weather and events, so the difference comes from your decisions.',{tg:'#mbox .cmp',wait:'next'});
+  if(r===2)s(r,'com','The election','Here is the result of the 2028 election. You needed at least 40% approval to keep your seat.',{tg:'#mbox .tip',wait:'next'});
+  s(r,'cli',last?'One more step':'On to next year',last?'Close the review to finish the practice.':'Projects still being built show striped barriers on the map, with the year they will be ready.',{tg:'#cont',wait:'cont',do:last?'Press Go to 2030':'Press Go to '+(2028+r-1)})};
+ if(v==='A'){
+  s(1,'cli','Welcome to Motu Iti','Kia ora, Mayor. I am Lin, the climate analyst. Motu Iti has no cable to the mainland, so almost all of its power comes from one diesel station, with fuel brought in by ship. Over three practice years each of your advisors will show you their part of the council.',{center:1,wait:'next'});
+  s(1,'cli','Where the island stands','This is the island\'s yearly emissions. The long-term goal is a 90% cut by 2050. Every number along the top has a breakdown.',{tg:TILE('E'),wait:'tip:E',do:'Hover over Emissions'});
+  s(1,'cli','Reading the map','These are the symbols you will see on the map.',{x:legendHTML(),wait:'next'});
+  s(1,'grid','Power supply','I am Aroha, the grid engineer. My tab shows where power projects can go.',{tg:'.tab[data-tab="grid"]',wait:'tab:grid',do:'Open Power supply'});
+  s(1,'grid','Choose a site','The ridge catches strong westerlies, and one old turbine already stands there.',{tg:'.pin[data-site="ridge"]',wait:'site:ridge',do:'Tap the Wind ridge pin'});
+  s(1,'grid','Read the card','Each card shows the cost, when it will be ready and what it changes. Wind is cheap energy, but it takes three years to build and gives little help on a still winter evening.',{tg:'#board .act',allow:'#board [data-add="wind"]',wait:'add:wind',do:'Approve the wind farm'});
+  s(1,'grid','Three approvals a year','You can approve up to three projects or policies each year. These dots show how many you have used.',{tg:'.ap',wait:'next'});
+  s(1,'grid','Keep the lights on','The reserve margin is the spare power the island can count on at the coldest evening of the year. Diesel provides nearly all of it, so the station has to stay until something firm can replace it. Below about 15% you risk blackouts.',{tg:TILE('margin'),wait:'tip:margin',do:'Hover over Reserve margin'});
+  s(1,'fin','Research and policy','I am Sam, the finance manager. Money, research and public engagement live in this tab.',{tg:'.tab[data-tab="policy"]',wait:'tab:policy',do:'Open Research and policy'});
+  s(1,'fin','Research takes time','The research station runs trials with mainland universities. Research cuts nothing this year, but it makes options like long-duration storage cheaper and ready sooner.',{tg:'.pin[data-site="uni"]',wait:'site:uni',do:'Tap the Marine research station'});
+  s(1,'fin','Pick one study','Any of these is fine for practice.',{tg:'#board .act',allow:'#board [data-add^="rd_"]',wait:'add:rd_*',do:'Approve one research partnership'});
+  s(1,'fin','Council funds','This shows the money left after your plan. About $30M arrives at the end of each year. Deep debt costs approval, and so does sitting on a large pile of unspent money.',{tg:TILE('funds'),wait:'next'});
+  s(1,'com','Incidents','I am Hemi, the community liaison. Red triangles are incidents. Each one needs your decision before the year can end.',{tg:'.pin[data-inc]',wait:'inc:*',do:'Tap the red triangle'});
+  s(1,'com','Make the call','Neither option is free. One costs money and the other costs goodwill.',{tg:'#board .inc',allow:'#board .opt',wait:'pick:*',do:'Choose an option'});
+  s(1,'cli','End the year','When your plan is ready, end the year. The island then runs for twelve months and you see what happened.',{tg:'#endBtn',wait:'review',do:'Press End 2027'});
+  review(1);
+  s(2,'tra','Transport','I am Kiri, the transport planner. Cars, utes and boats make about a third of the island\'s emissions.',{tg:'.tab[data-tab="transport"]',wait:'tab:transport',do:'Open Transport',unlock:['transport','buildings']});
+  s(2,'tra','Electric vehicles','Electric cars and utes cut fuel imports, but each one adds evening load to the island grid.',{tg:'.pin[data-site="chargers"]',wait:'site:chargers',do:'Tap Ferry road'});
+  s(2,'tra','Read the tags','The coloured tags on a card show what it changes. Look for the extra demand it adds.',{tg:'#board .act',allow:'#board [data-add="evInc"]',wait:'add:evInc',do:'Approve EV incentives'});
+  s(2,'com','Buildings','Many homes here burn diesel and LPG for heat. Heat pumps are cleaner and warmer, but they add load on cold nights.',{tg:'.tab[data-tab="buildings"]',wait:'tab:buildings',do:'Open Buildings'});
+  s(2,'com','The village','Older homes are where the grants make the most difference.',{tg:'.pin[data-site="suburbs"]',wait:'site:suburbs',do:'Tap the Village'});
+  s(2,'com','Warmer homes','Either project works for practice.',{tg:'#board .act',allow:'#board [data-add]',wait:'add:*',do:'Approve a buildings project'});
+  s(2,'grid','Back to the agenda','The council agenda is your home screen.',{tg:'#board [data-back]',wait:'back',do:'Go back to the council agenda'});
+  s(2,'grid','Listen to your advisors','Each advisor watches one concern and their advice changes every year. When we disagree, weighing us up is your job. Our links jump to the sites we mean.',{tg:'#board .adv',wait:'next'});
+  s(2,'com','Election year','There is a local election at the end of this year. If approval is below 40% you are voted out and the game ends. Blackouts, debt and controversial decisions all pull approval down.',{tg:TILE('appr'),wait:'tip:appr',do:'Hover over Approval'});
+  s(2,'fin','The ship is late','This is the risk of shipped fuel. The Chatham Islands faced the same problem until their wind farm opened in 2025.',{tg:'.pin[data-inc]',wait:'inc:*',do:'Open the incident'});
+  s(2,'fin','Your decision','Think about money now against goodwill before the election.',{tg:'#board .inc',allow:'#board .opt',wait:'pick:*',do:'Choose an option'});
+  s(2,'cli','End the year','The election result will be in the review.',{tg:'#endBtn',wait:'review',do:'Press End 2028'});
+  review(2);
+  s(3,'ind','Industry','I am Tom, the industry consultant. The fish plant is the island\'s biggest employer, and its boilers burn diesel.',{tg:'.tab[data-tab="industry"]',wait:'tab:industry',do:'Open Industry',unlock:['industry']});
+  s(3,'ind','A lock-in decision','The plant\'s boiler is failing. A new diesel boiler would run for decades, so this choice lasts long after your term.',{tg:'.pin[data-inc]',wait:'inc:*',do:'Open the incident'});
+  s(3,'ind','Your decision','A heat pump costs more now and adds load, but it ends the plant\'s diesel use for heat.',{tg:'#board .inc',allow:'#board .opt',wait:'pick:*',do:'Choose an option'});
+  s(3,'cli','What happened last year','Coloured labels on the map report last year\'s events. You can also find them at the bottom of the council agenda.',{tg:'.evchip',allow:'[data-evt]',wait:'evt',do:'Tap a coloured label'});
+  s(3,'cli','Why it happened','Each report explains the cause, the impact, who responds and which of your policies can change it next time.',{tg:'#board h2',wait:'next'});
+  s(3,'cli','Reports','The reports chart every year so far.',{tg:'#repBtn',wait:'rep',do:'Open Reports'});
+  s(3,'cli','Reading the charts','Each chart shows your island against the do-nothing island. Move along a chart to read any year, and hover over a row marked i for its breakdown.',{tg:'#mbox .rgrid',wait:'next'});
+  s(3,'cli','Close the reports','You can open them again at any time.',{tg:'#closeR',wait:'close',do:'Close the reports'});
+  s(3,'fin','Sources','Sources lists the real New Zealand figures behind the game, with links. It is worth a look when a number surprises you.',{tg:'#srcBtn',wait:'next'});
+  s(3,'grid','Last practice year','End the year to finish.',{tg:'#endBtn',wait:'review',do:'Press End 2029'});
+  review(3,1);
+ }
+ if(v==='B'){
+  s(1,'hana','Kia ora, I am Hana','I run the wharf, so I see every drop of diesel that comes onto Motu Iti. The council asked me to show you around for three practice years. Each year I will give you a few goals. Do them in any order, and tap Show me if you get stuck.',{center:1,wait:'next'});
+  s(1,'hana','Reading the map','Here is what the symbols mean. You can always press ? in the bottom bar for help.',{x:legendHTML(),wait:'next'});
+  s(1,'hana','Year one goals','',{goals:[
+   g('tabs','Open all five tabs','#tabbar',(e,T)=>tabsSeen(T)>=5,['grid','Pins only show for the open tab, so check every tab before you decide.'],T=>tabsSeen(T)+' of 5'),
+   g('power','Approve a power supply project','.tab[data-tab="grid"]',e=>isSec(e,['grid']),['grid','Good. New plant takes time to build, so the diesel station keeps running until something firm can replace it.']),
+   g('margin','Check the reserve margin',TILE('margin'),e=>e==='tip:margin',['grid','That is the spare power at the coldest evening. Keep it above about 15% or you risk blackouts.']),
+   g('inc','Decide the cold snap incident','.pin[data-inc]',e=>e.startsWith('pick:'),['com','People remember how the council handled a cold week.']),
+   g('end','End the year','#endBtn',e=>e==='review')]});
+  review(1);
+  s(2,'hana','Year two','This is an election year. Kiri and Hemi want to talk about transport and homes, and there is trouble at my wharf.',{center:1,wait:'next'});
+  s(2,'hana','Year two goals','',{goals:[
+   g('elec','Electrify transport or homes','.tab[data-tab="transport"]',e=>isSec(e,['transport','buildings']),['tra','Every electric car and heat pump cuts diesel, but adds load to the island grid.']),
+   g('adv','Follow an advisor\'s link','#board .adv',e=>e.startsWith('show:'),['hana','Each advisor watches one concern. They will not always agree.']),
+   g('appr','Check approval before the election',TILE('appr'),e=>e==='tip:appr',['com','Below 40% at an election and you are voted out. That ends the game.']),
+   g('inc','Decide the fuel ship incident','.pin[data-inc]',e=>e.startsWith('pick:'),['fin','That is the risk of shipped fuel. Every turbine makes the island less exposed to a late ship.']),
+   g('end','End the year','#endBtn',e=>e==='review')]});
+  review(2);
+  s(3,'hana','Year three','Tom has news from the fish plant, and Lin wants you to look at the reports.',{center:1,wait:'next'});
+  s(3,'hana','Year three goals','',{goals:[
+   g('evt','Tap a report label on the map','.evchip',e=>e==='evt',['cli','Each report explains why it happened and what your policies can change.']),
+   g('rep','Open the reports','#repBtn',e=>e==='rep',['cli','Move along a chart to read any year. Hover over rows marked i for breakdowns.']),
+   g('rd','Fund research or apply for co-funding','.tab[data-tab="policy"]',e=>e.startsWith('add:rd_')||e==='add:cofund',['fin','Research makes future options cheaper. Co-funding can win money from the national fund.']),
+   g('inc','Decide the fish plant boiler','.pin[data-inc]',e=>e.startsWith('pick:'),['ind','A boiler lasts decades, so this choice outlives your term.']),
+   g('src','Look up the sources','#srcBtn',e=>e==='sources',['cli','Every figure in the game links back to a real source.']),
+   g('end','End the year','#endBtn',e=>e==='review')]});
+  review(3,1);
+ }
+ if(v==='C'){
+  s(1,'hana','Learn by doing','Kia ora, I am Hana, the harbourmaster. Here is your only instruction. Cut the island\'s emissions without letting the lights go out. Pick a tab at the bottom, tap a pin, approve up to three things and end the year. I will explain what happened afterwards.',{center:1,wait:'next'});
+  s(1,'hana','Your first year','Take your time. Red triangles must be decided before the year can end.',{mini:1,wait:'review'});
+  s(1,'hana','What changed','Look at emissions in the table. If they barely moved, that is normal. Most projects take one to four years to build, and the diesel station keeps running until they are done.',{tg:'#mbox .cmp',wait:'next'});
+  s(1,'hana','On to 2028','',{tg:'#cont',wait:'cont',do:'Press Go to 2028'});
+  s(2,'hana','Read the top bar','Every number here explains itself. Hover over emissions to see which sectors produce them.',{tg:TILE('E'),wait:'tip:E',do:'Hover over Emissions'});
+  s(2,'grid','The number that keeps the lights on','I am Aroha, the grid engineer. If electric demand grows faster than firm supply, this margin falls and blackouts follow. Wind and solar add little to it, because the worst hour is a still winter evening.',{tg:TILE('margin'),wait:'tip:margin',do:'Hover over Reserve margin'});
+  s(2,'hana','The map symbols','Now that you have played a year, here is what everything means.',{x:legendHTML(),wait:'next'});
+  s(2,'com','Election year','I am Hemi, the community liaison. There is an election at the end of this year. Below 40% approval and you are voted out. That is the only way to lose before 2050.',{tg:TILE('appr'),wait:'tip:appr',do:'Hover over Approval'});
+  s(2,'hana','Your second year','My fuel ship is running late, so there is a decision waiting for you. Plan the year and end it when you are ready.',{mini:1,wait:'review'});
+  s(2,'com','The election','Here is the result. You needed at least 40% approval.',{tg:'#mbox .tip',wait:'next'});
+  s(2,'hana','On to 2029','',{tg:'#cont',wait:'cont',do:'Press Go to 2029'});
+  s(3,'cli','Last year left labels','I am Lin, the climate analyst. The coloured labels report what happened last year.',{tg:'.evchip',wait:'evt',do:'Tap a coloured label'});
+  s(3,'cli','Why it happened','Reports explain the cause, the impact, who responds and what your policies can change.',{tg:'#board h2',wait:'next'});
+  s(3,'cli','Reports','The reports chart every year against the do-nothing island.',{tg:'#repBtn',wait:'rep',do:'Open Reports'});
+  s(3,'cli','Reading the charts','Move along a chart to read any year. Rows marked i have breakdowns.',{tg:'#mbox .rgrid',wait:'next'});
+  s(3,'cli','Close the reports','',{tg:'#closeR',wait:'close',do:'Close the reports'});
+  s(3,'ind','Try every tab','I am Tom, the industry consultant. Industry and Research and policy hold options the other tabs do not. The fish plant needs a decision too.',{tg:'.tab[data-tab="industry"]',wait:'tab:industry',do:'Open Industry'});
+  s(3,'hana','Your last practice year','Try something you have not used yet, then end the year.',{mini:1,wait:'review'});
+  s(3,'hana','Three years on','Compare this table with your first review. Projects you started in 2027 are close to finishing.',{tg:'#mbox .cmp',wait:'next'});
+  s(3,'hana','One more step','',{tg:'#cont',wait:'cont',do:'Press Go to 2030'});
+ }
+ s(3,'hana','Practice complete','',{center:1,x:ENDHTML,end:1});
+ return st}
+const M=(w,e)=>Array.isArray(w)?w.some(x=>M(x,e)):w.endsWith('*')?e.startsWith(w.slice(0,-1)):w===e;
+function makeTut(v){const T={v,steps:SCRIPT(v),i:0,stepLog:new Set(),gdone:{},say:null,focus:null,min:false,open:v==='A'?['grid','policy']:null,_raf:0,_sc:false,
+ step(){return this.steps[this.i]},
+ locked(k){return!!this.open&&!this.open.includes(k)},
+ next(){this.i=Math.min(this.steps.length-1,this.i+1);const s=this.step();this.stepLog=new Set();this.gdone={};this.say=null;this.focus=null;this._sc=false;if(s.unlock&&this.open)this.open.push(...s.unlock);if(this.open&&s.unlock)render();this.draw()},
+ ev(e){const s=this.step();if(!s)return;this.stepLog.add(e);
+  if(s.goals){for(const q of s.goals)if(!this.gdone[q.id]&&q.test(e,this)){this.gdone[q.id]=1;if(q.done)this.say=q.done;if(this.focus===q.id)this.focus=null}
+   if(e==='review'){this.next();return}this.draw();return}
+  if(s.wait&&s.wait!=='next'&&M(s.wait,e))this.next()},
+ after(t){const d=t.dataset;let e=null;
+  if(d.tab)e='tab:'+d.tab;else if(d.site)e='site:'+d.site;else if(d.add){if(plan.includes(d.add))e='add:'+d.add}else if(d.opt!=null)e='pick:'+d.inc;else if(d.inc)e='inc:'+d.inc;else if(d.evt!=null)e='evt';else if(d.show)e='show:'+d.show;else if(d.back)e='back';else if(d.explain)e='explain';else if(t.id==='repBtn')e='rep';else if(t.id==='srcBtn')e='sources';else if(t.id==='helpBtn')e='help';
+  if(e)this.ev(e)},
+ cont(){this.ev('cont');return false},
+ gate(t){if(t.closest('#tcoach'))return true;if(t.dataset.locked){this.nudge();return false}
+  const s=this.step();if(this.v!=='A'||!s||s.goals||s.mini)return true;if(t.dataset.tip&&!t.dataset.explain)return true;
+  const sel=s.allow||s.tg;if(s.wait!=='next'&&typeof sel==='string'&&t.closest(sel))return true;this.nudge();return false},
+ nudge(){const c=$('tcoach');if(!c)return;c.classList.remove('nudge');void c.offsetWidth;c.classList.add('nudge')},
+ btn(code){if(code==='next'){this.next();return}if(code==='skip'||code==='regions'){endTut();return}if(code==='again'){startTut(this.v);return}
+  if(code.startsWith('style:')){startTut(code.slice(6));return}if(code==='min'||code==='max'){this.min=code==='min';this.draw();return}if(code==='unfocus'){this.focus=null;this.draw();return}if(code.startsWith('show:')){this.focus=code.slice(5);this._sc=false;this.draw()}},
+ target(s){const sel=s.goals?(this.focus&&(s.goals.find(q=>q.id===this.focus)||{}).tg):s.tg;if(!sel)return null;const el=document.querySelector(sel);if(!el)return null;const r=el.getBoundingClientRect();return r.width||r.height?el:null},
+ html(s){if(this.min&&(s.goals||s.mini)){const n=s.goals?s.goals.filter(q=>this.gdone[q.id]).length:0;return`<div class="twho">${tav(GUIDE)}<div><b>${s.goals?'Year '+s.r+' goals':s.h}</b><span class="note">${s.goals?n+' of '+s.goals.length+' done':'Hana is waiting for you'}</span></div><button class="btn sm ghost" data-tc="max" style="margin-left:auto">Open</button></div>`}const r=s.r,inR=this.steps.filter(x=>x.r===r),k=inR.indexOf(s)+1,w=WHO(s.w);let h=`<div class="twho">${tav(w)}<div><b>${w.n}</b><span class="note">${w.role}</span></div></div>`;if(s.goals&&this.focus){const q=s.goals.find(x=>x.id===this.focus);return h+`<h3>${q.t}</h3><p>Here is where to look. Come back to the goal list at any time.</p><div class="tfoot"><span class="note">Year ${r} of 3</span><button class="link" data-tc="unfocus">Back to goals</button></div>`}
+  if(s.h)h+=`<h3>${s.h}</h3>`;if(s.t)h+=`<p>${s.t}</p>`;if(s.x)h+=s.x;
+  if(s.goals){if(this.say){const sw=WHO(this.say[0]);h+=`<div class="tsay">${tav(sw)}<p><b>${sw.n}</b> ${this.say[1]}</p></div>`}else h+=`<p class="note">Do these in any order. Tap Show me if you are not sure where to look.</p>`;
+   h+=`<ul class="tgoals">${s.goals.map(q=>{const d=this.gdone[q.id];return`<li class="${d?'done':''}"><span class="tbox">${d?'✓':''}</span><span>${q.t}${q.prog&&!d?` <span class="note">(${q.prog(this)})</span>`:''}</span>${d?'':`<button class="link" data-tc="show:${q.id}">Show me</button>`}</li>`}).join('')}</ul>`}
+  if(s.do)h+=`<div class="tdo">${s.do}</div>`;
+  if(s.end){const r0=S.hist[0],r1=last(S),b1=last(B),d=Math.round((1-r1.E/r0.E)*100);h+=`<div class="tsay">${tav(GUIDE)}<p><b>Your three years</b> Emissions went from ${f0(r0.E)} to ${f0(r1.E)} kt, ${d>0?'a '+d+'% cut':'no real cut yet'}. The do-nothing island is at ${f0(b1.E)} kt. ${S.pipe.length?S.pipe.length+' of your projects are still being built, so the full effect comes later.':''} Approval ended at ${Math.round(r1.approval)}%.</p></div>`}
+  if(s.end)h+=`<div class="row2"><button class="btn" data-tc="regions">Choose a region</button><button class="btn ghost" data-tc="again">Replay this tutorial</button></div><p class="note" style="margin-top:10px">Or try another style. ${TUT_STYLES.filter(x=>x[0]!==this.v).map(x=>`<button class="link" data-tc="style:${x[0]}">${x[1]}</button>`).join(' or ')}.</p>`;
+  else h+=`<div class="tfoot"><span class="note">Year ${r} of 3${s.goals?'':' · step '+k+' of '+inR.length}</span>${s.goals||s.mini?(this.focus?'<button class="link" data-tc="unfocus">Back to goals</button>':'<button class="link" data-tc="min">Minimise</button>'):''}<button class="link" data-tc="skip">Skip tutorial</button>${s.wait==='next'?`<button class="btn sm" data-tc="next">Next</button>`:''}</div>`;
+  return h},
+ draw(){cancelAnimationFrame(this._raf);this._raf=requestAnimationFrame(()=>this._draw())},
+ _draw(){if(TUT!==this)return;const mk=(id,tag)=>{let e=$(id);if(!e){e=document.createElement(tag||'div');e.id=id;document.body.appendChild(e)}return e};
+  const c=mk('tcoach'),sp=mk('tspot'),dm=mk('tdim'),s=this.step();c.setAttribute('role','dialog');c.setAttribute('aria-label','Tutorial');
+  c.className=s.center?'center':s.mini||s.goals?'mini':'';if(this.min&&(s.goals||s.mini))c.className+=' min';c.innerHTML=this.html(s);c.style.left=c.style.top='';
+  dm.hidden=!s.center;let el=s.center?null:this.target(s);
+  if(el&&!this._sc){const r=el.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0){el.scrollIntoView({block:'center'});}this._sc=true}
+  if(!el){sp.hidden=true;if(!s.center){const mp=$('map').parentElement.getBoundingClientRect();c.style.left=Math.max(8,mp.left+12)+'px';c.style.top=Math.max(8,mp.top+12)+'px'}return}
+  const r=el.getBoundingClientRect(),p=6;sp.hidden=false;Object.assign(sp.style,{left:r.left-p+'px',top:r.top-p+'px',width:r.width+2*p+'px',height:r.height+2*p+'px'});
+  const W=c.offsetWidth,H=c.offsetHeight,m=10,gap=18,cy=r.top+r.height/2-H/2,cx=r.left+r.width/2-W/2;
+  const cand=[[r.right+gap,cy],[r.left-gap-W,cy],[cx,r.bottom+gap],[cx,r.top-gap-H]];
+  const fits=([x,y])=>x>=m&&y>=m&&x+W<=innerWidth-m&&y+H<=innerHeight-m;
+  let pos=cand.find(fits);if(!pos){const q=cand[2];pos=[Math.min(Math.max(m,q[0]),innerWidth-W-m),Math.min(Math.max(m,q[1]),innerHeight-H-m)];
+   if(pos[1]<r.bottom&&pos[1]+H>r.top)pos[1]=r.top>H+gap+m?r.top-gap-H:Math.min(innerHeight-H-m,r.bottom+gap)}
+  else pos=[Math.min(Math.max(m,pos[0]),innerWidth-W-m),Math.min(Math.max(m,pos[1]),innerHeight-H-m)];
+  c.style.left=pos[0]+'px';c.style.top=pos[1]+'px'}};
+ return T}
+function startTut(v){hideTip();seed=7;S=init('tut');B=init('tut');S.hist.push(startRec(S));B.hist.push(startRec(B));plan=[];sel=null;lastCodes=[];tab='grid';evSel=null;picks={};mode='play';back=null;
+ $('modal').classList.remove('open');SRC.find(x=>x[0]==='gas')[1]='Diesel';TUT=makeTut(v);newYear();render()}
+function endTut(){TUT=null;['tcoach','tspot','tdim'].forEach(id=>{const e=$(id);if(e)e.remove()});SRC.find(x=>x[0]==='gas')[1]='Gas';$('modal').classList.remove('open');back=null;preview('all')}
+addEventListener('resize',()=>{if(TUT)TUT.draw()});
+addEventListener('scroll',()=>{if(TUT)TUT.draw()},true);
 preview('all');
+
 }
 
 }
