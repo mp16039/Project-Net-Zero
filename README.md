@@ -58,6 +58,8 @@ On the remote islands, only one big project can be built each year until local t
 
 On the near-shore island, a community board runs the island but the district council approves big spending. District support decays each year and has to be rebuilt by making the case to councillors. A cable to the mainland removes the 45% limit and ends fuel deliveries for power, but it needs strong district support and costs about four years of revenue even with their help.
 
+Hovering over or tapping the supply ship, the ferry, the mainland, the conservation land or the national park on the island maps shows a box explaining it. The ship box shows how many weeks of fuel the tanks hold, and the ferry box shows whether the ferry is still running on diesel.
+
 ![Fuel imports breakdown](screenshots/island-fuel.png)
 
 ## What the model includes
@@ -79,6 +81,28 @@ The economy, liveability and approval scores are each built from several parts t
 ![Reports](screenshots/reports.png)
 ![Year review](screenshots/year-review.png)
 
+## Sound
+
+The game has music, ambience and sound effects. All of them are generated in the browser, so there are still no files to download. Sound starts on your first click or key press. The speaker button in the bottom bar has volume sliders for music, effects and ambience, and pressing M mutes everything. Your settings are remembered, and the sound pauses when the game is not visible.
+
+Each region has its own theme.
+
+| Region | Theme |
+| --- | --- |
+| Kaharoa | Acoustic folk with guitar and flute |
+| Port Kōtare | Laid-back electric piano with a soft swung beat |
+| Tōtara Plains | Country with banjo and harmonica |
+| Glenmorven | Celtic-style 6/8 with harp, fiddle and a soft drone |
+| Kōtuku Islands | Pacific ukulele, log drums and slide guitar |
+| Kōrimako Island | Gentle reggae |
+| Motu Iti (tutorial) | Light marimba and glockenspiel |
+
+The music follows the state of the town. A strong economy and high approval make it faster and fuller, while a struggling town or a blackout slows it down and strips it back. Higher liveability brings in the melody more often.
+
+The ambience is kept quieter than the music and effects, and each region only has sounds that belong there. The islands have the sea, gulls and boats. The city has traffic and crowds. The mainland regions have rivers, wind, native birds such as tūī, bellbirds and kea, and farm animals. Generators, traffic and diesel boat engines get quieter as emissions fall, and birdsong becomes more frequent as liveability rises, so you can hear the town calm down as it electrifies.
+
+Clicking a site on the map plays a sound of that place, such as the hum of the substation, bubbling mud at the geothermal field or hammering at the new subdivision. Some sites change with your decisions. Once the coal station is retired you hear wind and birds there instead of the furnace. Approving projects, choosing incident options and ending the year have their own sounds, and the year review plays a sound for each event, from blackouts and storms to new projects opening and election results.
+
 ## Final analysis
 
 At the end of the game you receive a score out of 100 across emissions, economy, liveability, reliability, elections and efficiency. The analysis also shows emissions by sector against the do nothing case and lists what the run teaches about the transition.
@@ -99,4 +123,4 @@ All of the towns and islands are fictional, and the numbers are scaled to a town
 
 ## Built with
 
-The game is one HTML file with plain JavaScript and an inline SVG map. It has no frameworks or build step. Testing used Node for the bot runs and Playwright for the screenshots.
+The game is one HTML file with plain JavaScript and an inline SVG map. Music and sound are synthesised with the Web Audio API. It has no frameworks, build step or audio files. Testing used Node for the bot runs and Playwright for the screenshots.

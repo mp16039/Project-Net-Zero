@@ -133,6 +133,9 @@ svg.fin{width:100%;height:auto;display:block}
 @keyframes pulse{from{transform:scale(.8);opacity:.7}to{transform:scale(1.9);opacity:0}}
 .lbl{font:600 12px Inter,sans-serif;paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round;fill:var(--ink)}
 .dim{opacity:.55}
+#sndPanel{position:fixed;z-index:40;width:300px;max-width:calc(100vw - 16px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.sndhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sndrow{display:block;margin:10px 0}.sndrow span{display:flex;flex-direction:column;font-weight:600;font-size:14px}.sndrow small{font-weight:400;color:var(--mute);font-size:12px}.sndrow input{width:100%;accent-color:var(--sea)}
 @media(max-width:860px){body{display:block;overflow:auto;padding-bottom:128px}.tabbar{flex-wrap:wrap}.tabbar .spacer{flex-basis:100%;height:0}.tab{flex:1;justify-content:center}.ap{display:none}#endBtn{flex:1}.main{display:block}.mapwrap{height:58vh}.board{border-left:0;border-top:1px solid var(--line)}.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5}.tab span{display:none}.tab{padding:8px 10px}.hud{position:sticky;top:0;z-index:4}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
@@ -167,6 +170,7 @@ svg.fin{width:100%;height:auto;display:block}
 .tutopt{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
 .tutopt:hover{border-color:var(--sea)}.tutopt .note{font-size:12.5px}
 
+#map .mhit{cursor:help;outline:none}#map g.mhit:hover,#map g.mhit:focus-visible{filter:drop-shadow(0 0 4px #fff) brightness(1.1)}#map path.mhit[fill="transparent"]:hover,#map path.mhit[fill="transparent"]:focus-visible{fill:rgba(255,255,255,.14)}
 #map .mtxt{fill:var(--mapink);font-weight:600;stroke:light-dark(rgba(255,255,255,.8),rgba(12,22,26,.8));stroke-width:3px;paint-order:stroke;stroke-linejoin:round}
 #map path[stroke="var(--road)"],#map line[stroke="var(--road)"]{filter:drop-shadow(0 0 .9px var(--roadedge))}
 </style></head><body>
@@ -696,13 +700,14 @@ const LAYOUT={
    h+=[isl,out].map(d=>`<path d="${d}" fill="var(--sand)" stroke="var(--sand)" stroke-width="26" stroke-linejoin="round"/><path d="${d}" fill="var(--land)"/>`).join('');
    h+=`<ellipse cx="840" cy="120" rx="26" ry="14" fill="var(--land)" stroke="var(--sand)" stroke-width="8"/><ellipse cx="1170" cy="480" rx="18" ry="10" fill="var(--land)" stroke="var(--sand)" stroke-width="6"/>`;
    h+=`<path d="M170 300C200 230 280 200 340 220C370 280 360 380 330 440C280 450 220 420 190 380Z" fill="var(--hill)"/>`;
-   h+=`<path d="M300 600C360 560 470 580 560 600C640 615 720 600 790 560C770 640 690 690 560 705C430 712 330 680 300 600Z" fill="#7f9d6a" opacity=".55"/><text x="470" y="672" font-size="12" class="mtxt">Conservation land</text>`;
+   h+=`<path d="M300 600C360 560 470 580 560 600C640 615 720 600 790 560C770 640 690 690 560 705C430 712 330 680 300 600Z" fill="#7f9d6a" opacity=".55"/>`;
    h+=trees([[320,620],[340,640],[360,615],[390,650],[600,640],[630,660],[660,630],[700,620],[730,600],[520,690],[560,680],[250,560],[230,520],[200,480],[760,520],[820,430],[840,380]]);
+   h+=`<path data-tip="lbl:cons" class="mhit" tabindex="0" role="img" aria-label="Conservation land" d="M300 600C360 560 470 580 560 600C640 615 720 600 790 560C770 640 690 690 560 705C430 712 330 680 300 600Z" fill="transparent"/>`;
    h+=`<rect x="420" y="508" width="230" height="16" rx="3" fill="var(--strip)"/><path d="M430 516H640" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 6"/>`;
    h+=`<path d="M570 250L585 205" stroke="#8c7a5c" stroke-width="9" stroke-linecap="round"/><path d="M580 210l14 -10" stroke="#8c7a5c" stroke-width="14" stroke-linecap="round"/>`;
    const nt=Math.max(1,Math.round(s.tanks/3));for(let i=0;i<nt;i++){const x=338+(i%3)*19,y=302+(i/3|0)*19;h+=`<circle cx="${x}" cy="${y}" r="8.5" fill="var(--tank)" stroke="#9aa1a3" stroke-width="2"/>`}
    h+=[0,1,2,3].map(i=>`<path d="M${720+i*8} ${150+i*16}h110" stroke="var(--wire)" stroke-width="1.6" stroke-dasharray="1 6" stroke-linecap="round" opacity=".7"/>`).join('');
-   h+=`<path d="M600 200C620 90 560 0 420 -120" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 8" opacity=".7"/><g transform="translate(560 40)"><path d="M-36 0h66l-10 13h-46z" fill="#3a4a52"/><rect x="-20" y="-12" width="30" height="12" fill="#c45c3c"/><rect x="14" y="-8" width="10" height="8" fill="#e9e6df"/></g><text x="600" y="74" font-size="12" class="mtxt">Supply ship, two days to the mainland</text>`;
+   h+=`<path d="M600 200C620 90 560 0 420 -120" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 8" opacity=".7"/><g transform="translate(560 40)" data-tip="lbl:ship" class="mhit" tabindex="0" role="img" aria-label="Supply ship"><circle r="34" cy="-2" fill="transparent"/><path d="M-36 0h66l-10 13h-46z" fill="#3a4a52"/><rect x="-20" y="-12" width="30" height="12" fill="#c45c3c"/><rect x="14" y="-8" width="10" height="8" fill="#e9e6df"/></g>`;
    const eb=s.heavy;[[650,215],[680,200],[540,190]].forEach(([x,y],i)=>{const el=i/3<eb/.6;h+=`<g transform="translate(${x} ${y})"><path d="M-10 0h18l-4 6h-11z" fill="${el?'#1d7f8c':'var(--boat)'}"/><path d="M-2 0v-9" stroke="var(--boat)" stroke-width="1.5"/></g>`});
    h+=`<path id="hw" d="M590 240C560 280 520 300 470 300S380 310 350 340S300 420 300 470" fill="none" stroke="var(--road)" stroke-width="7"/><path d="M590 240C640 280 690 330 720 400M470 300C480 360 500 420 520 500" fill="none" stroke="var(--road)" stroke-width="4"/>`;
    h+=houses(400,390,7,21,s.bld,0)+houses(640,360,4,8,s.bld,30);
@@ -715,18 +720,19 @@ const LAYOUT={
  shore:{
   names:{ridge:['Ridge above the township','The only open ridge outside the national park. Neighbouring landowners have objected to turbines before.'],farm:['Airstrip flats','Flat land beside the airstrip, close to the township lines.'],substation:['Island substation','Where the diesel station, any new generation and a future cable meet the island network.'],gasplant:['Diesel power station','Generators fed from tanks topped up by the freight barge each week. Owned by the district council.'],cbd:['Township','Shops, the school, the pub and the visitor centre around the bay.'],chargers:['Bay road','The few kilometres of road around the township.'],port:['Ferry wharf','The passenger ferry, freight barge, water taxis and fishing boats tie up here.'],park:['Salmon farm and processing','The island\'s main employer outside tourism. Boats and boilers run on diesel.'],suburbs:['Township homes','Older homes heated with wood, diesel and LPG.'],newhousing:['New sections','Where new homes and holiday houses are being built.'],uni:['National park visitor centre','Rangers and visiting scientists. Research partnerships run from here.'],council:['Community board office','The island community board. The district council approves big spending.'],coast:['Bay foreshore','Low-lying road and wharf area exposed to storms.'],outer:['Outlying bays','Homes in bays beyond the network. Each runs its own panels and a generator.'],cable:['Cable landing','Where a cable across the strait would come ashore.']},
   base(s,r){let h=`<rect x="-900" y="-500" width="3000" height="1800" fill="var(--water)"/>`;
-   h+=`<path d="M-900 -500H2100V-10C1700 30 1400 0 1100 20C800 40 600 10 300 30C0 50 -400 20 -900 30Z" fill="var(--land)"/><path d="M-900 30C-400 20 0 50 300 30C600 10 800 40 1100 20C1400 0 1700 30 2100 -10" fill="none" stroke="var(--sand)" stroke-width="14"/><text x="800" y="8" font-size="13" class="mtxt">Mainland port, an hour by ferry</text>`;
+   h+=`<path d="M-900 -500H2100V-10C1700 30 1400 0 1100 20C800 40 600 10 300 30C0 50 -400 20 -900 30Z" fill="var(--land)" data-tip="lbl:mainland" class="mhit" tabindex="0" role="img" aria-label="Mainland"/><path d="M-900 30C-400 20 0 50 300 30C600 10 800 40 1100 20C1400 0 1700 30 2100 -10" fill="none" stroke="var(--sand)" stroke-width="14"/>`;
    h+=[[960,120],[1080,520],[120,700],[700,730],[980,640],[60,380]].map(([x,y])=>`<path d="M${x} ${y}c14 6 28-6 42 0" stroke="#fff" stroke-width="2.5" fill="none" opacity=".6" stroke-linecap="round"/>`).join('');
    const isl='M140 300C170 200 290 150 420 170C470 210 520 235 560 232C620 228 660 200 720 190C840 180 930 260 940 360C950 470 900 580 820 650C720 720 560 740 420 720C280 700 170 640 130 540C100 450 115 370 140 300Z';
    h+=`<path d="${isl}" fill="var(--sand)" stroke="var(--sand)" stroke-width="26" stroke-linejoin="round"/><path d="${isl}" fill="var(--land)"/><ellipse cx="760" cy="150" rx="30" ry="14" fill="var(--land)" stroke="var(--sand)" stroke-width="8"/>`;
    h+=`<path d="M200 340C230 280 300 260 360 280C380 330 370 380 340 420C290 430 230 410 205 380Z" fill="var(--hill)"/>`;
-   h+=`<path d="M140 470C220 440 300 470 340 520C420 600 560 560 640 520C720 480 800 420 900 430C900 520 860 600 800 660C700 730 540 740 400 715C260 690 170 620 140 540Z" fill="#7f9d6a" opacity=".55"/><path d="M760 260C820 250 900 290 920 360C880 380 820 370 780 340Z" fill="#7f9d6a" opacity=".55"/><text x="470" y="670" font-size="12" class="mtxt">National park</text>`;
+   h+=`<path d="M140 470C220 440 300 470 340 520C420 600 560 560 640 520C720 480 800 420 900 430C900 520 860 600 800 660C700 730 540 740 400 715C260 690 170 620 140 540Z" fill="#7f9d6a" opacity=".55"/><path d="M760 260C820 250 900 290 920 360C880 380 820 370 780 340Z" fill="#7f9d6a" opacity=".55"/>`;
    h+=trees([[320,620],[340,640],[360,615],[390,650],[600,640],[630,660],[660,630],[700,620],[730,600],[520,690],[560,680],[250,560],[230,520],[200,500],[760,560],[820,520],[860,460],[850,330],[880,350],[800,300]]);
+   h+=`<path data-tip="lbl:park" class="mhit" tabindex="0" role="img" aria-label="National park" d="M140 470C220 440 300 470 340 520C420 600 560 560 640 520C720 480 800 420 900 430C900 520 860 600 800 660C700 730 540 740 400 715C260 690 170 620 140 540Z" fill="transparent"/><path data-tip="lbl:park" class="mhit" tabindex="0" role="img" aria-label="National park" d="M760 260C820 250 900 290 920 360C880 380 820 370 780 340Z" fill="transparent"/>`;
    h+=`<rect x="420" y="490" width="200" height="16" rx="3" fill="var(--strip)"/><path d="M430 498H610" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 6"/>`;
    h+=`<path d="M570 250L585 205" stroke="#8c7a5c" stroke-width="9" stroke-linecap="round"/><path d="M580 210l14 -10" stroke="#8c7a5c" stroke-width="14" stroke-linecap="round"/>`;
    const nt=Math.max(1,Math.round(s.tanks/2));for(let i=0;i<nt;i++){const x=338+(i%3)*19,y=302+(i/3|0)*19;h+=`<circle cx="${x}" cy="${y}" r="8.5" fill="var(--tank)" stroke="#9aa1a3" stroke-width="2"/>`}
    h+=[0,1,2,3].map(i=>`<path d="M${972+i*4} ${400+i*16}h80" stroke="var(--wire)" stroke-width="1.6" stroke-dasharray="1 6" stroke-linecap="round" opacity=".7"/>`).join('');
-   const ef=s.heavy>=.3;h+=`<path d="M590 200C600 140 640 80 700 30" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 8" opacity=".7"/><g transform="translate(640 100)"><path d="M-22 0h40l-7 10h-28z" fill="${ef?'#1d7f8c':'#3a4a52'}"/><rect x="-10" y="-7" width="14" height="7" fill="#e9e6df"/>${ef?'':'<circle cx="9" cy="-12" r="5" fill="#9aa1a3" opacity=".5"/>'}</g>`;
+   const ef=s.heavy>=.3;h+=`<path d="M590 200C600 140 640 80 700 30" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 8" opacity=".7"/><g transform="translate(640 100)" data-tip="lbl:ferry" class="mhit" tabindex="0" role="img" aria-label="Ferry"><circle r="28" cy="-3" fill="transparent"/><path d="M-22 0h40l-7 10h-28z" fill="${ef?'#1d7f8c':'#3a4a52'}"/><rect x="-10" y="-7" width="14" height="7" fill="#e9e6df"/>${ef?'':'<circle cx="9" cy="-12" r="5" fill="#9aa1a3" opacity=".5"/>'}</g>`;
    if(s.link>0)h+=`<path d="M300 200C300 140 320 80 340 20" fill="none" stroke="#1d7f8c" stroke-width="3" stroke-dasharray="10 6"/><rect x="292" y="196" width="18" height="14" fill="#7c8487"/>`;
    h+=`<path id="hw" d="M590 240C560 280 520 300 470 300S380 310 350 340S300 420 300 470" fill="none" stroke="var(--road)" stroke-width="7"/><path d="M590 240C640 280 690 330 720 400M470 300C480 360 500 420 520 490" fill="none" stroke="var(--road)" stroke-width="4"/>`;
    h+=houses(400,390,7,21,s.bld,0)+houses(640,340,4,8,s.bld,30);
@@ -794,9 +800,10 @@ function drawMap(){
  for(let i=0;i<nT;i++)h+=turbine(A.wind[i][0],A.wind[i][1],i);
  const nCar=s.key==='city'?16:10,evN=Math.round(S.ev*nCar);for(let i=0;i<nCar;i++){const col=i<evN?'#2bb3c0':'#7a7a7a';h+=reduced?'':`<rect x="-5" y="-3" width="10" height="6" rx="2" fill="${col}"><animateMotion dur="${14+i%4*2}s" begin="-${i*(16/nCar)*1.6}s" repeatCount="indefinite" rotate="auto"><mpath href="#hw"/></animateMotion></rect>`}
  const nBus=Math.round(S.modeShift/.045);for(let i=0;i<nBus;i++)h+=`<rect x="${A.bus[0]+i*30}" y="${A.bus[1]}" width="16" height="6" rx="1.5" fill="#f2b705" stroke="#8a6d00" stroke-width=".6"/>`;
- const[sm1,sm2,sm3]=A.smog,smogT=(r.Es.light+r.Es.heavy)/S.k.AIR0;
- h+=`<ellipse cx="${sm1[0]}" cy="${sm1[1]}" rx="${sm1[2]}" ry="${sm1[3]}" fill="url(#smog)" opacity="${Math.max(0,smogT-.15)}"/><ellipse cx="${sm2[0]}" cy="${sm2[1]}" rx="${sm2[2]}" ry="${sm2[3]}" fill="url(#smog)" opacity="${Math.max(0,r.Es.ind/S.k.IE.ind-.2)*.8}"/>`;
- if(sc.heat!=='gas')h+=`<ellipse cx="${sm3[0]}" cy="${sm3[1]}" rx="${sm3[2]}" ry="${sm3[3]}" fill="url(#smog)" opacity="${Math.max(0,(1-s.bld)*.6-s.cleanAir*.08)}"/>`;
+ // Haze sits at full strength in the do-nothing state and is gone once a sector's emissions are halved
+ const[sm1,sm2,sm3]=A.smog,haze=x=>Math.pow(Math.min(1,Math.max(0,(x-.5)/.5)),1.5),smogT=(r.Es.light+r.Es.heavy)/S.k.AIR0;
+ h+=`<ellipse cx="${sm1[0]}" cy="${sm1[1]}" rx="${sm1[2]}" ry="${sm1[3]}" fill="url(#smog)" opacity="${.85*haze(smogT)}"/><ellipse cx="${sm2[0]}" cy="${sm2[1]}" rx="${sm2[2]}" ry="${sm2[3]}" fill="url(#smog)" opacity="${.64*haze(r.Es.ind/S.k.IE.ind)}"/>`;
+ if(sc.heat!=='gas')h+=`<ellipse cx="${sm3[0]}" cy="${sm3[1]}" rx="${sm3[2]}" ry="${sm3[3]}" fill="url(#smog)" opacity="${Math.max(0,.6*haze(1-s.bld)-s.cleanAir*.08)}"/>`;
  if(r.bo){const[x,y,w,hh]=A.bo;h+=`<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="20" fill="#0b1418" opacity=".45"/>`}
  lastCodes.filter(cd=>cd.code==='done'&&siteOnTab(cd.site)).forEach(cd=>{const p=L.S[cd.site];if(p)h+=`<circle class="${reduced?'':'glow'}" cx="${p[0]}" cy="${p[1]}" r="26" fill="none" stroke="#2b8a3e" stroke-width="4"/>`});
  // foreground
@@ -829,6 +836,7 @@ const tot=(a,b)=>row('<b>'+a+'</b>','<b>'+b+'</b>','tt');
 function parts(obj,labels,base,baseLab,total,totLab,smooth){let h=row(baseLab,base);Object.keys(labels).forEach(k=>{const v=obj[k];if(v&&Math.abs(v)>.05)h+=row(labels[k],f1(v))});h+=tot(totLab,total.toFixed(1));if(smooth)h+=`<div class="note">The index moves 40% of the way to the target each year, so it is now ${smooth.toFixed(1)}.</div>`;return h}
 function TIP(k){const r=last(S),b=last(B),sc=S.sc,c=r.cap,sh=r.sh,g=r.g,L=r.L;
  const head=t=>`<b class="th">${t}</b>`;
+ if(k.startsWith('lbl:'))return mapTip(k.slice(4),head);
  if(k==='E')return head('Emissions in '+r.year)+SECT.map(([s,n])=>row(n,f0(r.Es[s])+' kt')).join('')+tot('Total',f0(r.E)+' kt')+row('Target path',f0(TGT(r.year))+' kt')+row('Do nothing',f0(b.E)+' kt');
  if(k==='econ')return head('Economy, end of '+r.year)+(r.year===2026?'<div class="note">Starts at 100. Factors appear after the first year.</div>':parts(r.EP,EPL,'100','Starting point',r.econT,'Target this year',r.econ));
  if(k==='live')return head('Liveability, end of '+r.year)+(r.year===2026?'<div class="note">Starts at 70.</div>':parts(r.LP,LPL,'70','Starting point',r.liveT,'Target this year',r.live));
@@ -855,6 +863,13 @@ function TIP(k){const r=last(S),b=last(B),sc=S.sc,c=r.cap,sh=r.sh,g=r.g,L=r.L;
    bld:()=>row('2026 level',f0(E.bld)+' kt')+row('× still on '+sc.heat,pct(1-sh.bld))};
   return head(SECT.find(s=>s[0]===x)[1])+F[x]()+tot('Emissions',f0(r.Es[x])+' kt')+row('2026',f0(S.k.IE[x])+' kt')}
  if(k.startsWith('tech:')){const x=k.slice(5),t=S.techSrc[x];return head(TECH[x].name)+row('Starting readiness',f0(t.start)+'%')+row('Global progress, 2.5 a year','+'+f0(t.global))+(t.research?row('Council research','+'+f0(t.research)):'')+(t.events?row('Breakthroughs and trials','+'+f0(t.events)):'')+tot('Readiness',Math.round(S.tech[x])+'%')+`<div class="note">${S.tech[x]>=70?'Unlocked.':'Unlocks at 70%. At the global pace alone that is about '+(S.year+Math.ceil((70-S.tech[x])/2.5))+'.'}</div>`}
+ return ''}
+function mapTip(k,head){const sc=S.sc,n=t=>`<div class="note">${t}</div>`;
+ if(k==='ship')return head('Supply ship')+row('Sailing to the mainland','Two days')+row('Fuel tanks hold',S.tanks+' weeks')+row('Longest likely delay',sc.shipGap+' weeks')+n('Every litre of fuel, all freight and every project part arrives on this ship'+(sc.shipBuild?', so each build takes an extra year':'')+'. If bad weather holds it up longer than the tanks last, the council pays for an emergency fuel run.');
+ if(k==='cons')return head('Conservation land')+n('Native forest and seabird habitat protected for conservation. No projects can be built here, which is why turbines and solar have to fit on the farmland and the ridge.');
+ if(k==='ferry'){const ef=S.heavy>=.3;return head(ef?'Electric ferry':'Passenger ferry')+row('To the mainland port','About an hour')+row('Runs on',ef?'Electricity':'Diesel')+n('Carries residents and most visitors. Diesel and freight come across on the barge each week.'+(ef?'':' An electric ferry can be co-funded from the Transport tab.'))}
+ if(k==='mainland')return head('The mainland')+row('Ferry to the port','About an hour')+row('Cable to the island',S.link>0?(+S.link.toFixed(2))+' MW':'None yet')+n('The district council sits here and approves the island’s big spending.'+(S.link>0?'':' A cable would end shipped fuel for power, but it is costly.'));
+ if(k==='park')return head('National park')+n('Most of the island is national park, so projects are limited to the township, the ridge and the airstrip flats.');
  return ''}
 const tipEl=()=>$('tip');let tipFor=null;
 function showTip(el){const html=TIP(el.dataset.tip);if(!html)return;if(TUT)TUT.ev('tip:'+el.dataset.tip);const t=tipEl();t.innerHTML=html;t.hidden=false;tipFor=el;placeTip(el.getBoundingClientRect())}
@@ -945,10 +960,10 @@ function hud(){SECT[1][1]=S.sc.fuelL?'Cars, utes and farm vehicles':'Cars and va
  (S.sc.fuelL?stt('Fuel imports',(r.fuelL||0).toFixed(2)+' ML',money(r.fuelBill||0)+' a year',(r.fuelBill||0)<(last(B).fuelBill||0)*.95?'up':'','fuel'):'')+(S.sc.cap.hydro?stt('Lake storage',Math.round(r.store!=null?r.store:S.store)+'%','Lakes refill in normal years',(r.store||S.store)<40?'dn':'','store'):'')+
  stt('Power price',Math.round(r.price),'Do nothing '+Math.round(b.price),r.price>115?'dn':'','price')+
  stt('Council funds',money(S.budget),'After plan '+money(S.budget-planCost()),S.budget-planCost()<0||S.budget-planCost()>150?'dn':'','funds')}
-function tabbar(){if(mode==='choose'){$('tabbar').innerHTML=`<span class="note" style="flex:1">Previewing ${S.sc.name}. Choose a region on the right, then start.</span><button class="btn" id="startGame2">Start as mayor of ${S.sc.name}</button>`;return}
+function tabbar(){if(mode==='choose'){$('tabbar').innerHTML=`<span class="note" style="flex:1">Previewing ${S.sc.name}. Choose a region on the right, then start.</span>${SND.btn()}<button class="btn" id="startGame2">Start as mayor of ${S.sc.name}</button>`;return}
  const open_=incs.filter(i=>picks[i.id]==null).length,over=S.lost||S.year>2050;
  $('tabbar').innerHTML=CATS.map(([k,n])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===tab}" ${TUT&&TUT.locked(k)?'data-locked="1"':''} style="--tc:var(--c-${k})"><svg viewBox="-12 -12 24 24"><circle r="12" fill="var(--c-${k})"/><path d="${ICON[k]}" ${k==='grid'?'fill="#fff"':'fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"'}/></svg><span>${n}</span></button>`).join('')+
- `<div class="spacer"></div><button class="btn ghost" id="helpBtn" aria-label="How to play">?</button><button class="btn ghost" id="repBtn">Reports</button><span class="ap" aria-label="${AP-plan.length} actions left">${[0,1,2].map(i=>`<i class="${i<plan.length?'u':''}"></i>`).join('')}</span>${over?'<button class="btn" id="finBtn">Final analysis</button>':`<button class="btn" id="endBtn" ${open_?'disabled':''}>${open_?open_+' incident'+(open_>1?'s':'')+' open':'End '+S.year}</button>`}`}
+ `<div class="spacer"></div>${SND.btn()}<button class="btn ghost" id="helpBtn" aria-label="How to play">?</button><button class="btn ghost" id="repBtn">Reports</button><span class="ap" aria-label="${AP-plan.length} actions left">${[0,1,2].map(i=>`<i class="${i<plan.length?'u':''}"></i>`).join('')}</span>${over?'<button class="btn" id="finBtn">Final analysis</button>':`<button class="btn" id="endBtn" ${open_?'disabled':''}>${open_?open_+' incident'+(open_>1?'s':'')+' open':'End '+S.year}</button>`}`}
 function actCard(id){const a=A[id],n=plan.filter(i=>i===id).length,w=why(id),c=costOf(id,S),bd=a.build?a.build+shipDelay(S,id):0,bt=bd?(bd===1?'Ready next year':'Ready in '+bd+' years'+(shipDelay(S,id)?', including shipping':'')):'Takes effect this year';
  return`<div class="act ${n?'on':''}"><h4>${nm(a,S)}</h4><div class="meta"><span class="pill">${c<0?'+$'+(-c)+'M':c?'$'+c+'M':'No cost'}</span><span class="pill">${bt}</span>${n?`<span class="pill">Planned ×${n}</span>`:''}</div><div class="meta">${fxOf(id).map(x=>`<span class="fx">${x}</span>`).join('')}</div><p>${dsc(a,S)}</p><p class="tr">${a.trade}</p>${w&&!n?`<p class="lock">${w}</p>`:''}<div class="row2"><button class="btn sm" data-add="${id}" ${w?'disabled':''}>Approve</button>${n?`<button class="btn sm ghost" data-rm="${id}">Withdraw</button>`:''}</div></div>`}
 function siteState(k){const c=S.cap;return{ridge:`${+c.wind.toFixed(2)} MW of wind installed.${S.sc.fuelL?(S.spares?' Spare parts are on the island.':' Spare parts come by ship.'):''}`,farm:`${+c.solar.toFixed(2)} MW of solar installed.`,geofield:`${c.geo} MW of geothermal power installed, out of about ${S.sc.geoMax} MW the field can support.${S.lowGeo?' Direct steam supplies '+pct(S.lowGeo)+' of low-temperature factory heat.':''}`,substation:`Network limit ${f0(S.network)} MW after ${S.netUp} upgrade${S.netUp===1?'':'s'}. Batteries ${c.battery} MW. Demand response ${S.dr} MW.`,lake:`${c.hydro} MW hydro. Pumped storage ${c.lds} MW.${S.lakeRule?' Winter lake level rules in force.':''}`,station:`Coal ${c.coal} MW. Biomass ${c.bio} MW.`,outer:`${pct(S.offgrid||0)} of outer island homes have solar and battery kits.`,cable:S.link>0?`A ${S.link} MW cable connects the island to the national grid.`:'No cable yet. All main island power is made on the island.',gasplant:`${S.sc.gasName||'Gas'} ${c.gas} MW plus ${c.peaker} MW of peakers.${S.sc.shipP?' Fuel tanks hold '+S.tanks+' weeks.'+(S.hvo?' Running on renewable diesel.':''):''}${S.sc.renCap?(S.gridForm?' Grid-forming controls let the diesel switch off.':' The diesel must keep running to hold the grid steady.'):''}${S.sc.gasField?' Gas supply at '+pct(S.gasAvail)+' of 2026.':''}`,cbd:`Trips shifted from cars ${pct(S.modeShift)}.`,chargers:`${pct(S.ev)} of cars and vans are electric.`,port:`${pct(S.heavy)} of trucks are electric.${S.rail?' Rail cuts freight emissions by '+pct(S.rail)+'.':''}${S.biofuel?' Biofuel blend in force.':''}`,roofs:`${S.roofSolar} MW of community rooftop solar.`,park:`Low-temperature heat ${pct(S.lowElec)} electric, ${pct(S.lowBio)} biomass${S.lowLock?', '+pct(S.lowLock)+' locked into coal':''}.`,h2hub:`${pct(S.hiH2)} of high heat uses hydrogen.${S.green?' '+S.green+' new industr'+(S.green>1?'ies use':'y uses')+' spare power.':''} Spare power last year ${f0(S.spill)} GWh.`,cement:S.ccs?'Carbon capture is running.':'No capture yet.',suburbs:`${pct(S.bld)} of building heating is electric.`,newhousing:S.noGas?'New homes are all-electric.':'New homes can still use fossil heating.',uni:Object.entries(TECH).map(([t,v])=>v.name+' '+Math.round(S.tech[t])+'%').join('. ')+'.',council:S.sc.grantAmt?`${S.sc.district?'District support '+Math.round(S.district)+'%. ':''}${S.crews} construction crew${S.crews>1?'s':''}. ${S.ready?'A feasibility study is ready. ':''}${S.loan>0?'Loan still owed '+money(S.loan)+'. ':''}The Regional Infrastructure Fund ${(S.year-2027)%3?'next opens in '+(S.year+3-(S.year-2027)%3):'is open this year'}.`:`${S.levy?'Climate levy in force. ':''}Bond debt ${money(S.bondDebt)}.`,link:`Link capacity ${f0(S.link)} MW. Last year it imported ${f0(last(S).g.imp)} GWh and exported ${f0(last(S).g.exp)} GWh.`,coast:S.adapt||S.floodWall?`Storm damage reduced by ${pct(1-(S.floodWall?.5:1)*(1-.25*S.adapt))}.`:'No flood defences yet.'}[k]||''}
@@ -973,7 +988,7 @@ function evtCard(c){if(!c)return'';const site=siteNm(SITES[c.site]?c.site:'counc
  ${d.cause?`<h3>Why it happened</h3><p>${d.cause}</p>`:''}${d.impact?`<h3>What it did</h3><ul>${d.impact.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
  ${d.who?`<h3>Who responds</h3><p>${d.who}</p>`:''}${d.levers?`<h3>What your policies can change</h3><ul>${d.levers.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}`}
 function incCard(inc){const p=picks[inc.id];return`<div class="inc"><h4>${inc.title}</h4><p>${inc.text}</p>${inc.opts.map((o,j)=>`<button class="opt ${p===j?'on':''}" data-inc="${inc.id}" data-opt="${j}"><b>${o.t}</b>${o.d}</button>`).join('')}</div>`}
-function render(){drawMap();hud();tabbar();board();if(TUT)TUT.draw()}
+function render(){drawMap();hud();tabbar();board();if(TUT)TUT.draw();SND.update()}
 
 // ---------- REPORTS ----------
 function rowBar(lab,v,max,col,txt,mk,tip){return`<div class="row ${tip?'hv':''}" ${tip?`data-tip="${tip}" tabindex="0"`:''}><span>${lab}${tip?' <span class="q">i</span>':''}</span><div class="bar"><b style="width:${Math.min(100,v/max*100)}%;background:${col}"></b>${mk!=null?`<span class="mk" style="left:${Math.min(99,mk/max*100)}%"></span>`:''}</div><span class="v">${txt}</span></div>`}
@@ -1051,7 +1066,7 @@ function sources(){open(`<div class="mhead"><h2>Sources and assumptions</h2><but
 // ---------- TURN FLOW ----------
 function cmpTable(r,b){return`<table class="cmp"><tr><th></th><th>Your plan</th><th>Do nothing</th></tr><tr><td>Emissions, kt</td><td>${f0(r.E)}</td><td>${f0(b.E)}</td></tr><tr><td>Economy</td><td>${r.econ.toFixed(1)}</td><td>${b.econ.toFixed(1)}</td></tr><tr><td>Liveability</td><td>${r.live.toFixed(1)}</td><td>${b.live.toFixed(1)}</td></tr><tr><td>Approval</td><td>${Math.round(r.approval)}%</td><td>${Math.round(b.approval)}%</td></tr><tr><td>Reserve margin</td><td>${pct(r.margin)}</td><td>${pct(b.margin)}</td></tr><tr><td>Power price</td><td>${Math.round(r.price)}</td><td>${Math.round(b.price)}</td></tr></table>`}
 let back=null;
-function open(html,cls){hideTip();$('mbox').innerHTML=html;$('mbox').className='box '+(cls||'');$('modal').classList.add('open');const b=$('mbox').querySelector('button');if(b)b.focus();if(TUT)TUT.draw()}
+function open(html,cls){hideTip();SND.play('paper');$('mbox').innerHTML=html;$('mbox').className='box '+(cls||'');$('modal').classList.add('open');const b=$('mbox').querySelector('button');if(b)b.focus();if(TUT)TUT.draw()}
 function close(){hideTip();if(back){const m=back;back=null;open(m.html);m.after();return}$('modal').classList.remove('open');if(TUT){TUT.ev('close');TUT.draw()}}
 function endYear(){if(incs.some(i=>picks[i.id]==null))return;const y=S.year,choices=incs.map(i=>({inc:i,opt:i.opts[picks[i.id]]}));
  const decided=choices.map(c=>c.inc.title+'. '+c.opt.t+'.');
@@ -1065,9 +1080,9 @@ function endYear(){if(incs.some(i=>picks[i.id]==null))return;const y=S.year,choi
  if(top.length)html+=`<p class="note">Biggest changes to the economy target this year. ${top.map(([k,v])=>EPL[k]+' '+f1(v)).join('. ')}. Hover over the numbers at the top of the screen for full breakdowns.</p>`;
  if(res.elect)html+=`<div class="tip"><b>Local election ${y}</b>${res.elect.won?'You were re-elected with '+Math.round(res.elect.approval)+'% approval.':'You lost the election with '+Math.round(res.elect.approval)+'% approval. The new council pauses your programme.'}${bres.elect&&!bres.elect.won?' A do-nothing mayor would have been voted out this year.':''}</div>`;
  const over=S.lost||S.year>2050;if(!over)newYear();render();
- html+=`<div class="row2" style="margin-top:12px"><button class="btn" id="cont">${over?'See final results':'Go to '+S.year}</button></div>`;open(html);if(TUT)TUT.ev('review');
+ html+=`<div class="row2" style="margin-top:12px"><button class="btn" id="cont">${over?'See final results':'Go to '+S.year}</button></div>`;open(html);SND.year(res,!over&&incs.length>0);if(TUT)TUT.ev('review');
  $('cont').onclick=()=>{if(TUT&&TUT.cont()){return}if(over)finale();else close()}}
-function finale(){const r=last(S),b=last(B),sc=scoreRun(S,B),P=sc.P,H=S.hist.slice(1),HB=B.hist.slice(1);
+function finale(){SND.play('finale');const r=last(S),b=last(B),sc=scoreRun(S,B),P=sc.P,H=S.hist.slice(1),HB=B.hist.slice(1);
  const saved=S.hist.reduce((a,h,i)=>a+(B.hist[i]?B.hist[i].E-h.E:0),0),spent=Object.values(S.spentBy).reduce((a,c)=>a+c,0);
  const title=S.lost?'Voted out in '+S.lost:sc.total>=85?'A transition that held together':sc.total>=70?'Solid progress with rough edges':sc.total>=50?'Partial progress':'The region stayed stuck';
  const spillT=H.reduce((a,h)=>a+h.g.curtail,0),expT=H.reduce((a,h)=>a+h.g.exp,0),impT=H.reduce((a,h)=>a+h.g.imp,0),boY=H.filter(h=>h.bo).map(h=>h.year),cgY=H.filter(h=>h.congested).map(h=>h.year),minM=H.reduce((m,h)=>h.margin<m.margin?h:m,H[0]),minSt=Math.min(...H.map(h=>h.store));
@@ -1111,8 +1126,275 @@ function help(first){open(`<h2>${first?'Welcome, Mayor of '+S.sc.name:'How to pl
  <h3>Strategies worth knowing</h3><ul><li>Electrify, then clean the grid. New electric demand needs generation, lines and firm capacity to grow with it.</li><li>Wind and solar give cheap energy but little help at the winter evening peak. Batteries help, but each extra battery counts for less.</li><li>Power with nowhere to go is spilled. Build generation to match demand, the grid link or new industry.</li><li>Coal and gas are your insurance. Retire them only once replacements can cover a dry year.</li><li>Research early. Hydrogen and long-duration storage start too immature to use.</li></ul>
  <div class="row2"><button class="btn" id="go">${first?'Start in 2027':'Back to the map'}</button>${first?'':'<button class="btn ghost" id="newR">Change region</button>'}</div>`);$('go').onclick=close;if($('newR'))$('newR').onclick=()=>{close();pickRegion(false)}}
 function showPreview(){}
+// ---------- SOUND ----------
+// Every sound is synthesised with the Web Audio API, so the game still needs no asset files.
+// Each town has its own theme. Economy and approval set its tempo and how full the arrangement is,
+// and liveability brings in the tune. Each map has its own ambience, kept under the music and effects,
+// and fossil noise (generators, traffic, boat engines) fades as emissions fall.
+const SND=(()=>{
+ const KEY='pnz-sound',cfg=Object.assign({on:true,sfx:.8,amb:.45,mus:.5},(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}})());
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch(e){}};
+ let C=null,out,bus={},noiseB,brownB,verb,amb=null,mood=null,timers=[],M=null;
+ const R=Math.random,rr=(a,b)=>a+R()*(b-a),pick=a=>a[Math.floor(R()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ function buf(kind){const n=C.sampleRate*3,b=C.createBuffer(1,n,C.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=R()*2-1;if(kind==='brown'){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w}return b}
+ function src(b){const s=C.createBufferSource();s.buffer=b||noiseB;s.loop=true;s.start(0,rr(0,2));return s}
+ function chain(...n){for(let i=0;i<n.length-1;i++)n[i].connect(n[i+1]);return n[n.length-1]}
+ const G=v=>{const g=C.createGain();g.gain.value=v;return g};
+ const F=(type,f,q)=>{const b=C.createBiquadFilter();b.type=type;b.frequency.value=f;if(q!=null)b.Q.value=q;return b};
+ const vIn={};function verbIn(w){if(!vIn[w]){vIn[w]=G(w);vIn[w].connect(verb)}return vIn[w]}
+ function dest(o,g){let d=o.bus||bus.sfx;if(o.pan&&C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=o.pan;p.connect(d);d=p}g.connect(d);if(o.wet)g.connect(verbIn(o.wet))}
+ function boot(){if(C)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  C=new AC();const comp=C.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;out=G(cfg.on?1:0);chain(out,comp,C.destination);
+  ['sfx','amb','mus'].forEach(k=>{bus[k]=G(cfg[k]);bus[k].connect(out)});
+  noiseB=buf('white');brownB=buf('brown');
+  verb=C.createConvolver();const n=C.sampleRate*1.8,ir=C.createBuffer(2,n,C.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(R()*2-1)*Math.pow(1-i/n,4)}verb.buffer=ir;
+  chain(verb,G(.3),out);buildAmb();setInterval(tick,120);setInterval(musTick,40);return true}
+ // ---- building blocks ----
+ function note(f,t,dur,o){o=o||{};const osc=C.createOscillator(),g=G(0);osc.type=o.type||'sine';osc.frequency.setValueAtTime(o.from||f,t);if(o.from)osc.frequency.exponentialRampToValueAtTime(f,t+(o.slide||.08));if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t+(o.glide||dur));if(o.det)osc.detune.value=o.det;
+  const v=o.vol||.2,a=o.att||.005;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);if(o.hold)g.gain.setValueAtTime(v,t+a+o.hold);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  let n=osc;if(o.lp){const l=F('lowpass',o.lp,o.q||.7);if(o.lpTo)l.frequency.exponentialRampToValueAtTime(o.lpTo,t+dur);n=chain(osc,l)}if(o.bp)n=chain(n,F('bandpass',o.bp,o.q||2));
+  if(o.vib){const l=C.createOscillator(),d=G(f*o.vib),dg=G(0);l.frequency.value=o.vibF||6;dg.gain.setValueAtTime(0,t);dg.gain.linearRampToValueAtTime(1,t+(o.vibD||.01));chain(l,dg,d,osc.frequency);l.start(t);l.stop(t+dur+.05)}
+  n.connect(g);dest(o,g);osc.start(t);osc.stop(t+dur+.05);return g}
+ function hiss(t,dur,o){o=o||{};const s=C.createBufferSource();s.buffer=o.brown?brownB:noiseB;const f=F(o.ft||'bandpass',o.f||2000,o.q||1),g=G(0),v=o.vol||.1;
+  if(o.fTo)f.frequency.exponentialRampToValueAtTime(o.fTo,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+(o.att||.005));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  chain(s,f,g);dest(o,g);s.start(t,rr(0,2));s.stop(t+dur+.05);return g}
+ const N=s=>440*Math.pow(2,(s-69)/12);
+ // Plucked strings by Karplus-Strong, rendered once per pitch and cached
+ const KS={};
+ function ks(m){if(KS[m])return KS[m];const sr=C.sampleRate,f=N(m),p=Math.max(2,Math.round(sr/f-.5)),len=Math.floor(sr*(m<50?2.6:1.8)),b=C.createBuffer(1,len,sr),d=b.getChannelData(0),r=new Float32Array(p);
+  let pr=0;for(let i=0;i<p;i++){pr=pr*.35+(R()*2-1)*.65;r[i]=pr}const dec=m<50?.9988:m<64?.998:.9965;
+  for(let i=0;i<len;i++){const j=i%p,v=r[j];d[i]=v;r[j]=dec*.5*(v+r[(j+1)%p])}return KS[m]={b,rate:f*(p+.5)/sr}}
+ function pluck(m,t,v,o){o=o||{};const k=ks(m),s=C.createBufferSource(),g=G(v),l=F('lowpass',o.lp||3200,.5);s.buffer=k.b;s.playbackRate.value=k.rate;
+  if(o.mute){g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+o.mute)}chain(s,l,g);dest(Object.assign({bus:bus.mus,wet:.12},o),g);s.start(t);s.stop(t+(o.mute||k.b.duration))}
+ // ---- instruments ----
+ const mu=o=>Object.assign({bus:bus.mus},o);
+ const INS={
+  guitar:(m,t,v,o)=>pluck(m,t,v,o),
+  uke:(m,t,v,o)=>pluck(m+12,t,v*.8,Object.assign({lp:5000,mute:.5},o)),
+  banjo:(m,t,v,o)=>pluck(m+12,t,v*.8,Object.assign({lp:7000,mute:.3},o)),
+  ukemel:(m,t,v)=>pluck(m,t,v*1.2,{lp:4500,mute:.6,pan:.3}),
+  harp:(m,t,v,o)=>pluck(m,t,v,Object.assign({lp:2200,wet:.35},o)),
+  epiano:(m,t,v,o,d)=>{const f=N(m);d=d||1.6;note(f,t,d,mu({vol:v,att:.006,vib:.004,vibF:4.5,pan:o&&o.pan,wet:.2}));note(f*2,t,d*.5,mu({vol:v*.25,att:.004}));note(f*7,t,.12,mu({vol:v*.06,att:.002}))},
+  organ:(m,t,v,o,d)=>{const f=N(m);d=d||.16;[1,2,3].forEach((h,i)=>note(f*h,t,d,mu({type:i?'sine':'triangle',vol:v/(h*1.4),att:.004,lp:2500,pan:o&&o.pan})))},
+  marimba:(m,t,v,o)=>{const f=N(m);note(f,t,.6,mu({vol:v,att:.003,pan:o&&o.pan,wet:.2}));note(f*3.9,t,.08,mu({vol:v*.2,att:.002}))},
+  glock:(m,t,v,o)=>{const f=N(m);note(f,t,1.2,mu({vol:v*.6,att:.002,wet:.35,pan:.2}));note(f*2.76,t,.25,mu({vol:v*.15,att:.002}))},
+  flute:(m,t,v,o,d)=>{const f=N(m);d=d||.5;note(f,t,d,mu({vol:v,att:.07,vib:.006,vibF:5.2,vibD:.2,wet:.3,pan:.25}));note(f*2,t,d*.8,mu({type:'triangle',vol:v*.12,att:.08}));hiss(t,.12,mu({f:f*2.5,q:3,vol:v*.25,att:.03}))},
+  harmonica:(m,t,v,o,d)=>{const f=N(m);d=d||.4;note(f,t,d,mu({type:'sawtooth',vol:v*.5,att:.05,bp:1300,q:.8,vib:.012,vibF:5.5,vibD:.15,wet:.2,pan:.2}));note(f,t,d,mu({type:'square',vol:v*.2,att:.05,lp:1800}))},
+  fiddle:(m,t,v,o,d)=>{const f=N(m);d=d||.5;note(f,t,d,mu({type:'sawtooth',vol:v*.55,att:.09,lp:2600,vib:.008,vibF:5.8,vibD:.18,wet:.35,pan:.25}));note(f*1.003,t,d,mu({type:'sawtooth',vol:v*.25,att:.1,lp:1800}))},
+  slide:(m,t,v,o,d)=>{const f=N(m);d=d||.6;note(f,t,d+.4,mu({type:'triangle',from:f*.94,slide:.12,vol:v,att:.01,vib:.01,vibF:5,vibD:.25,lp:2200,wet:.35,pan:.25}))}};
+ const KIT={
+  kick:(t,v)=>note(115,t,.28,mu({to:44,glide:.12,vol:v})),
+  snare:(t,v)=>{hiss(t,.16,mu({f:1800,q:.7,vol:v}));note(190,t,.08,mu({type:'triangle',vol:v*.6}))},
+  brush:(t,v)=>hiss(t,.12,mu({f:3500,q:.5,vol:v,att:.02})),
+  hat:(t,v)=>hiss(t,.035,mu({ft:'highpass',f:8000,vol:v,pan:-.2})),
+  shaker:(t,v)=>hiss(t,.06,mu({ft:'highpass',f:6500,vol:v,att:.012,pan:.3})),
+  rim:(t,v)=>{note(1700,t,.03,mu({type:'square',vol:v*.3,lp:3000}));hiss(t,.02,mu({f:2500,vol:v*.5}))},
+  log:(t,f,v)=>{note(f,t,.2,mu({type:'triangle',to:f*.82,glide:.12,vol:v,pan:-.25}));note(f*2.4,t,.05,mu({vol:v*.3,pan:-.25}))},
+  bodhran:(t,v,hi)=>{note(hi?150:92,t,.3,mu({to:hi?110:58,glide:.15,vol:v}));hiss(t,.05,mu({ft:'lowpass',f:500,vol:v*.4}))},
+  bass:(m,t,v,d)=>{note(N(m),t,d||.6,mu({type:'triangle',vol:v,lp:500,att:.01}));note(N(m),t,d||.6,mu({vol:v*.8,att:.01}))}};
+ // ---- town themes ----
+ const PC={C:0,'C#':1,Db:1,D:2,Eb:3,E:4,F:5,'F#':6,G:7,Ab:8,A:9,Bb:10,B:11},QUAL={'':[0,4,7],m:[0,3,7],maj7:[0,4,7,11],m7:[0,3,7,10],'7':[0,4,7,10],sus2:[0,2,7],add9:[0,4,7,14]};
+ function chordOf(sym){const x=sym.match(/^([A-G][b#]?)(.*)$/),r=PC[x[1]],q=QUAL[x[2]]||QUAL[''],root=40+((r-4+12)%12);
+  const v=[root,root+q[2],root+12,root+12+q[1],root+12+q[2],q[3]!=null?root+12+q[3]:root+24];return{v,bass:36+r}}
+ function scaleOf(key){const out=[];for(let m=60;m<=88;m++)if([0,2,4,7,9].includes(((m-key)%12+12)%12))out.push(m);return out}
+ // tempo is [slowest, fastest]; prog is [struggling, steady, thriving]
+ const THEMES={
+  all:{key:7,steps:16,tempo:[68,112],prog:[['Em','C','G','D'],['G','Em','C','D'],['G','D','Em','C']],comp:'folk',mel:['flute','ukemel']},
+  city:{key:2,steps:16,tempo:[72,98],swing:.3,prog:[['Bm7','Gmaj7','Em7','F#m7'],['Dmaj7','Bm7','Gmaj7','A7'],['Gmaj7','A7','F#m7','Bm7']],comp:'lofi',mel:['epiano','epiano']},
+  rural:{key:9,steps:16,tempo:[84,132],prog:[['F#m','D','A','E'],['A','D','E','A'],['A','D','A','E']],comp:'country',mel:['harmonica','harmonica']},
+  south:{key:2,steps:12,tempo:[50,78],prog:[['Bm','G','D','A'],['D','G','D','A'],['D','C','G','D']],comp:'celtic',mel:['fiddle','fiddle']},
+  island:{key:5,steps:16,tempo:[66,100],prog:[['Dm','Bb','F','C'],['F','Dm','Bb','C'],['F','C','Dm','Bb']],comp:'pacific',mel:['slide','slide']},
+  shore:{key:0,steps:16,tempo:[66,84],prog:[['Am','F','C','G'],['C','Am','F','G'],['C','G','Am','F']],comp:'reggae',mel:['flute','ukemel']},
+  tut:{key:0,steps:16,tempo:[76,108],prog:[['Am','F','C','G'],['C','F','G','C'],['C','G','F','G']],comp:'light',mel:['glock','glock']}};
+ const ARP=[0,3,4,5,3,4,5,4];
+ // Each style plays one step of the bar: chords, bass and drums
+ const STYLE={
+  folk(s,t,c,L,e){if(L<2){if(s%2===0)INS.guitar(c.v[Math.min(5,ARP[s/2])],t,s?.09:.12,{pan:s?.2:-.15});if(L===1){if(s===0||s===8)KIT.bass(c.bass+(s===8?7:0),t,.09);if(s%4===2)KIT.shaker(t,.025)}}
+   else{if([0,4,12].includes(s))c.v.forEach((n,i)=>INS.guitar(n,t+i*.011,s?.06:.08,{pan:(i/6-.5)*.6,mute:s===4?.25:0}));if([6,10,14].includes(s))c.v.slice(-3).reverse().forEach((n,i)=>INS.guitar(n,t+i*.01,.045,{pan:.25,mute:.3}));
+    if(s===0||s===8)KIT.bass(c.bass+(s===8?7:0),t,.11,.5);if(s===0||s===8)KIT.kick(t,.2);if([3,6,11,14].includes(s))KIT.log(t,s%2?220:185,.07);KIT.shaker(t,s%4===2?.035:.012)}},
+  lofi(s,t,c,L,e){const top=c.v.slice(2);if(s===0)top.forEach((n,i)=>INS.epiano(n,t+i*.02,.035,{pan:(i-1.5)*.2},L?1.2:3));if(L>0&&s===10)top.forEach((n,i)=>INS.epiano(n,t+i*.015,.028,{pan:(i-1.5)*.2},.9));if(L===2&&s===6)top.slice(1).forEach(n=>INS.epiano(n,t,.022,{},.3));
+   if(s===0||(L>0&&s===10))KIT.bass(c.bass,t,.12,.7);if(L>0&&s===7)KIT.bass(c.bass+7,t,.08,.3);
+   if(s%2===0)KIT.hat(t,L?.03:.015);if(L>0){if(s===0||s===10)KIT.kick(t,.24);if(s===4||s===12)KIT.snare(t,.06)}},
+  country(s,t,c,L,e){const top=c.v.slice(3),roll=[0,1,2,0,1,2,0,2];if(L===0?s%2===0:true)INS.banjo(top[roll[(L?s:s/2)%8]%top.length],t,.07,{pan:.25});
+   if(s===0)KIT.bass(c.bass,t,.12,.4);if(s===8)KIT.bass(c.bass+7,t,.1,.4);if(L>0&&(s===4||s===12)){c.v.slice(1,4).forEach(n=>INS.guitar(n,t,.04,{mute:.12,pan:-.25}));KIT.brush(t,.04)}
+   if(L===2){if(s===0||s===8)KIT.kick(t,.18);if(s%2===0)KIT.shaker(t,.02)}},
+  celtic(s,t,c,L,e){const up=[0,2,3,4,5,4,3,2,3,4,5,4];if(L>0||s%2===0)INS.harp(c.v[up[s]],t,.08,{pan:(up[s]/5-.5)*.6});
+   if(s===0)[c.bass,c.bass+7].forEach(m=>note(N(m),t,60/(M?M.tempo:60)*4.2,mu({type:'sawtooth',vol:.012,lp:700,att:.6,wet:.2})));
+   if(s===0||s===6)KIT.bass(c.bass+(s===6?7:0),t,.08,.8);if(L>0&&(s===0||s===6))KIT.bodhran(t,.16);if(L===2&&[3,5,9,11].includes(s))KIT.bodhran(t,.07,true)},
+  pacific(s,t,c,L,e){const top=c.v.slice(2);if(L===0){if(s===0||s===8)top.forEach((n,i)=>INS.uke(n,t+i*.03,.06,{pan:.2,mute:1.2}))}
+   else{if([0,4,12].includes(s))top.forEach((n,i)=>INS.uke(n,t+i*.012,.06,{pan:.2}));if([6,10,14].includes(s))top.slice().reverse().forEach((n,i)=>INS.uke(n,t+i*.01,.04,{pan:.2}))}
+   if(s===0||s===8)KIT.bass(c.bass+(s===8?7:0),t,.1,.5);if(L>0&&[0,3,6,8,11,14].includes(s))KIT.log(t,[0,8].includes(s)?160:[6,14].includes(s)?240:200,.08);if(L===2&&s%2===0)KIT.shaker(t,.02)},
+  reggae(s,t,c,L,e){const top=c.v.slice(2,5);if(s===4||s===12)top.forEach(n=>INS.organ(n,t,.05,{pan:-.2}));if(L===2&&(s===6||s===14))top.forEach(n=>INS.organ(n,t,.025,{pan:-.2},.1));
+   const bl=L?[[0,0],[3,7],[6,12],[10,7]]:[[0,0],[8,7]];bl.forEach(([p,i])=>{if(s===p)KIT.bass(c.bass+i,t,.13,.35)});
+   if(L>0){if(s===8){KIT.kick(t,.22);KIT.rim(t,.2)}if(s%2===0)KIT.hat(t,.02)}},
+  light(s,t,c,L,e){if(s%(L===2?2:4)===0)INS.marimba(c.v[2+Math.floor(s/(L===2?2:4))%4],t,.07,{pan:.15});if(s===0)KIT.bass(c.bass,t,.08,.8);if(L>0&&s%4===2)KIT.shaker(t,.02)}};
+ function motif(th){const n={},len=th.steps*2,grid=th.steps===12?1:2,sc=th.sc;let i=Math.floor(sc.length/2);
+  for(let p=0;p<len-4;p+=grid){if(R()<(p%(th.steps/2)===0?.8:grid===1?.35:.42)){i=clamp(i+pick([-2,-1,-1,0,1,1,2]),0,sc.length-1);const l=R()<.3?grid*2:grid;n[p]=[i,l];if(l>grid)p+=grid}}
+  const tonics=sc.map((m,j)=>((m-th.key)%12+12)%12===0?j:-1).filter(j=>j>=0);n[len-4]=[pick(tonics),4];return n}
+ function musTick(){if(!C||C.state!=='running'||!cfg.on||!mood||cfg.mus<=0)return;const now=C.currentTime;
+  if(!M||M.t<now-.5)M=Object.assign(M||{bar:0,lvl:1,tempo:84,mel:null,key:null},{step:0,t:now+.1});
+  while(M.t<now+.3){const th=THEMES[M.key]||THEMES.all;musStep(M.t,th);M.t+=60/M.tempo/(th.steps/4);M.step=(M.step+1)%th.steps;if(!M.step)M.bar++}}
+ function musStep(t0,th){const m=mood,s=M.step;
+  if(s===0){const k=THEMES[S.key]?S.key:'all';if(M.key!==k){M.key=k;M.bar=0;M.mel=null;th=THEMES[k];M.tempo=th.tempo[0]+(th.tempo[1]-th.tempo[0])*m.energy;th.sc=th.sc||scaleOf(th.key)}
+   M.tempo+=(th.tempo[0]+(th.tempo[1]-th.tempo[0])*m.energy-M.tempo)*.4;
+   if(M.bar%4===0){const e=m.energy,l=M.lvl;M.lvl=e<(l===0?.36:.3)?0:e<(l===2?.62:.68)?1:2}
+   M.ch=chordOf(th.prog[M.lvl][M.bar%4]);if(M.bar%8===0||!M.mel)M.mel=motif(th);M.sing=R()<.15+.85*m.lively}
+  if(!M.ch)return;const sd=60/M.tempo/(th.steps/4),t=t0+(th.steps===16&&s%2?sd*(th.swing||.18*m.energy):0);
+  STYLE[th.comp](s,t,M.ch,M.lvl,m.energy);
+  if(M.sing&&(M.lvl>0||m.lively>.5)){const p=(M.bar%2)*th.steps+s,n=M.mel[p];if(n){const i=clamp(n[0]-(M.bar%4>=2&&p<th.steps*2-4?1:0),0,th.sc.length-1);INS[th.mel[m.energy>.55?1:0]](th.sc[i],t,.06,{},n[1]*sd*1.1)}}}
+ // ---- birds, animals and town sounds ----
+ const ab=o=>Object.assign({bus:bus.amb},o),wo=(a,o)=>Object.assign(a,o||{});
+ const CALL={
+  tui(t,o){let s=t;for(let i=0,n=Math.floor(rr(3,7));i<n;i++){const k=R();if(k<.5){const f=rr(1300,2900);note(f,s,.16,wo(ab({to:f*rr(.85,1.15),glide:.1,vol:.03,wet:.4,pan:.4}),o));s+=rr(.12,.22)}else if(k<.7){hiss(s,.03,wo(ab({f:3500,q:2,vol:.04,pan:.4}),o));s+=.08}else if(k<.85){hiss(s,.22,wo(ab({f:5200,q:4,vol:.025,att:.05,pan:.4}),o));s+=.25}else{for(let j=0;j<5;j++)note(rr(900,1600),s+j*.035,.05,wo(ab({vol:.02,pan:.4}),o));s+=.2}}},
+  bellbird(t,o){const base=pick([1650,1800,1500]);[1,.89,.75,.84,.67].slice(0,Math.floor(rr(3,6))).forEach((m,i)=>note(base*m,t+i*rr(.2,.28),.35,wo(ab({to:base*m*.96,vol:.035,att:.008,wet:.5,pan:-.35}),o)))},
+  fantail(t,o){for(let i=0,n=Math.floor(rr(6,11));i<n;i++){const f=rr(4200,6000);note(f,t+i*rr(.07,.1),.045,wo(ab({to:f*rr(.8,1.2),vol:.015,pan:rr(-.5,.5)}),o))}},
+  sparrow(t,o){for(let i=0,n=Math.floor(rr(3,6));i<n;i++){const f=rr(3000,4200);note(f,t+i*rr(.12,.2),.07,wo(ab({to:f*.8,vol:.015,pan:rr(-.6,.6)}),o))}},
+  magpie(t,o){let s=t;for(let i=0,n=Math.floor(rr(6,10));i<n;i++){const f=rr(600,1700),d=rr(.1,.25);note(f,s,d,wo(ab({type:'triangle',to:f*rr(.7,1.4),glide:d*.8,vol:.035,lp:2600,vib:.02,vibF:18,wet:.35,pan:-.3}),o));s+=d*rr(.8,1.1)}},
+  kea(t,o){[0,.7].forEach(d=>note(1800,t+d,.55,wo(ab({type:'sawtooth',to:1300,glide:.5,vol:.025,bp:2200,q:3,att:.05,wet:.5,pan:.3}),o)))},
+  gull(t,o){const n=Math.floor(rr(2,5)),b=rr(1100,1500),v=rr(.018,.035);for(let i=0;i<n;i++){const s=t+i*rr(.22,.32);note(b,s,.26,wo(ab({type:'triangle',to:b*.62,glide:.24,vol:v,lp:3000,wet:.5,pan:-.3}),o));note(b*2.02,s,.2,wo(ab({to:b*1.2,glide:.18,vol:v*.25}),o))}},
+  cow(t,o){note(95,t,1.5,wo(ab({type:'sawtooth',vol:.05,lp:300,lpTo:700,att:.25,wet:.3,pan:-.4}),o));note(120,t+.4,1.1,wo(ab({type:'sawtooth',to:88,glide:1,vol:.035,lp:600,att:.2,pan:-.4}),o))},
+  sheep(t,o){note(rr(300,360),t,.7,wo(ab({type:'sawtooth',vol:.035,bp:1000,q:1.5,att:.04,vib:.04,vibF:7,wet:.3,pan:.4}),o))},
+  dog(t,o){[0,.22].forEach(d=>{note(420,t+d,.13,wo(ab({type:'sawtooth',to:250,glide:.1,vol:.05,bp:850,q:1.5,pan:.35}),o));hiss(t+d,.06,wo(ab({f:1200,vol:.025}),o))})},
+  horn(t,o){const f=rr(380,440);note(f,t,.35,wo(ab({type:'square',vol:.02,lp:1400,wet:.4,pan:rr(-.5,.5)}),o));note(f*1.26,t,.35,wo(ab({type:'square',vol:.016,lp:1400}),o))},
+  ship(t,o){[82,123].forEach(f=>note(f,t,2.6,wo(ab({type:'sawtooth',vol:.04,lp:420,att:.25,wet:.6}),o)))},
+  crossing(t,o){for(let i=0;i<14;i++)note(1900,t+i*.075,.02,wo(ab({type:'square',vol:.01,pan:.2}),o))},
+  bus(t,o){hiss(t,.5,wo(ab({ft:'highpass',f:2500,vol:.04,att:.02,pan:-.3}),o));note(70,t+.4,1.6,wo(ab({type:'sawtooth',vol:.03,lp:250,att:.4,pan:-.3}),o))},
+  steps(t,o){const n=Math.floor(rr(4,9)),gap=rr(.42,.55),p=rr(-.7,.7),f=rr(700,1300);for(let i=0;i<n;i++){hiss(t+i*gap,.05,wo(ab({f:f*(i%2?1.1:1),q:1.5,vol:.035,pan:p}),o));note(110,t+i*gap,.05,wo(ab({vol:.02,pan:p}),o))}},
+  bloop(t,o){const f=rr(70,110);note(f,t,.14,wo(ab({to:f*2.2,glide:.1,vol:.06}),o))},
+  ripple(t,o){const f=rr(500,1300);note(f,t,.06,wo(ab({to:f*1.6,glide:.05,vol:.01}),o))}};
+ const metal=(t,f,v,o)=>[[1,1],[2.76,.5],[5.4,.25]].forEach(([m,a])=>note(f*m,t,.5/Math.sqrt(m),Object.assign({vol:v*a,wet:.3},o||{})));
+ const knock=(t,v,o)=>{note(900,t,.06,Object.assign({type:'triangle',vol:v},o||{}));note(240,t,.1,Object.assign({vol:v*.8},o||{}));hiss(t,.03,Object.assign({f:2500,vol:v*.4},o||{}))};
+ // ---- effects ----
+ const FX={
+  click(t){note(1250,t,.05,{type:'triangle',vol:.1});note(620,t,.08,{vol:.08});hiss(t,.03,{f:4500,q:.8,vol:.03})},
+  tab(t){pluck(71,t,.12,{bus:bus.sfx,mute:.35});pluck(74,t+.06,.1,{bus:bus.sfx,mute:.45})},
+  pin(t){note(420,t,.12,{to:760,glide:.06,vol:.1});note(1400,t+.02,.06,{type:'triangle',vol:.03})},
+  region(t){hiss(t,.6,{f:400,fTo:2400,q:.7,vol:.07,att:.25});[67,71,74].forEach((m,i)=>pluck(m,t+.15+i*.07,.1,{bus:bus.sfx}))},
+  add(t){note(130,t,.16,{to:55,glide:.12,vol:.3});hiss(t,.06,{f:900,q:.5,vol:.08});[67,71,74,79].forEach((m,i)=>pluck(m,t+.05+i*.05,.11,{bus:bus.sfx,pan:(i-1.5)*.15}))},
+  remove(t){pluck(67,t,.1,{bus:bus.sfx,mute:.3});pluck(62,t+.09,.1,{bus:bus.sfx,mute:.4})},
+  deny(t){note(160,t,.12,{type:'triangle',vol:.14,lp:600});note(150,t+.14,.16,{type:'triangle',vol:.12,lp:600})},
+  pick(t){pluck(79,t,.09,{bus:bus.sfx,mute:.4});pluck(83,t+.05,.07,{bus:bus.sfx})},
+  paper(t){hiss(t,.22,{f:3200,q:.6,vol:.06,att:.03});hiss(t+.12,.18,{f:2200,q:.7,vol:.04,att:.02})},
+  turn(t){hiss(t,.35,{f:2600,q:.5,vol:.07,att:.05});metal(t+.1,N(55),.18,{wet:.5});metal(t+.5,N(62),.1,{wet:.5})},
+  incident(t){[0,.28].forEach(d=>{note(N(74),t+d,.22,{type:'square',vol:.03,lp:1800});note(N(69),t+d+.12,.26,{type:'square',vol:.03,lp:1800})});note(55,t,.5,{vol:.1})},
+  good(t){[67,71,74,79].forEach((m,i)=>pluck(m,t+i*.09,.1,{bus:bus.sfx}))},
+  bad(t){[50,53,57].forEach((m,i)=>note(N(m),t+i*.02,1,{type:'sawtooth',vol:.04,lp:700,att:.05}))},
+  blackout(t){note(220,t,1.6,{type:'sawtooth',to:28,glide:1.4,vol:.14,lp:1600,lpTo:90});note(100,t,1.2,{type:'square',to:20,glide:1.1,vol:.04,lp:300});hiss(t,.08,{f:3000,vol:.1});hiss(t+.5,.05,{f:3000,vol:.06})},
+  storm(t){hiss(t,3.5,{brown:true,ft:'lowpass',f:260,vol:.5,att:.03,wet:.5});hiss(t,.4,{f:1800,q:.4,vol:.15,att:.002});hiss(t+.2,2,{f:600,fTo:150,q:.5,vol:.1,att:.3})},
+  done(t){[67,71,74,79,83].forEach((m,i)=>pluck(m,t+i*.08,.11,{bus:bus.sfx,pan:(i-2)*.15}));CALL.bellbird(t+.5,{bus:bus.sfx})},
+  won(t){[[55,59,62,67],[60,64,67,72],[62,66,69,74],[67,71,74,79,83]].forEach((c,i)=>c.forEach((m,j)=>pluck(m,t+i*.3+j*.015,.1,{bus:bus.sfx})));note(115,t+.9,.28,{to:44,glide:.12,vol:.3});note(N(43),t+.9,1.5,{vol:.12})},
+  lost(t){[[52,55,59,64],[48,52,55,60],[45,48,52,57]].forEach((c,i)=>c.forEach((m,j)=>pluck(m,t+i*.5+j*.04,.09,{bus:bus.sfx})))},
+  finale(t){[[55,59,62,67,71],[60,64,67,72,76],[62,66,69,74,78],[67,71,74,79,83,86]].forEach((c,i)=>c.forEach((m,j)=>pluck(m,t+i*.6+j*.05,.09,{bus:bus.sfx})));CALL.tui(t+2.4,{bus:bus.sfx})}
+ };
+ // ---- a sound for each map location ----
+ const X=o=>Object.assign({bus:bus.sfx},o);
+ const LOC={
+  ridge(t){hiss(t,2,X({f:500,fTo:900,q:.7,vol:.12,att:.6}));if(S.cap.wind>0)[0,.7,1.4].forEach(d=>hiss(t+d,.6,X({f:420,q:1,vol:.1,att:.25})));else if(S.key==='south')CALL.kea(t+.3,X());else CALL.tui(t+.3,X())},
+  farm(t){const k=S.key;if(k==='rural'){CALL.cow(t,X());CALL.magpie(t+.9,X())}else if(k==='south'){CALL.sheep(t,X());CALL.sheep(t+.8,X({pan:-.3}))}else if(k==='city'){CALL.sparrow(t,X());hiss(t,1.2,X({f:4800,q:8,vol:.02,att:.3}))}else if(S.sc.fuelL||k==='tut'){CALL.sheep(t,X());CALL.gull(t+.6,X())}else{CALL.cow(t,X());CALL.fantail(t+1,X())}
+   if(S.cap.solar>0)note(100,t,1.2,X({type:'triangle',vol:.015,att:.3}))},
+  geofield(t){for(let i=0;i<6;i++)CALL.bloop(t+i*rr(.12,.25),X({vol:.1}));hiss(t+.2,1.4,X({f:3000,q:.4,vol:.07,att:.3}))},
+  substation(t){[100,200,300].forEach((f,i)=>note(f,t,1.3,X({type:i?'sine':'sawtooth',vol:[.05,.03,.02][i],lp:900,att:.08})));for(let i=0;i<4;i++)hiss(t+rr(.1,1.1),.02,X({f:5000,vol:.08}))},
+  lake(t){hiss(t,1.6,X({brown:true,ft:'lowpass',f:700,vol:.4,att:.3}));for(let i=0;i<5;i++)CALL.ripple(t+rr(0,1.2),X({vol:.03}));CALL.bellbird(t+.6,X())},
+  station(t){if(S.cap.coal>0||S.cap.bio>0){note(48,t,1.8,X({type:'sawtooth',vol:.12,lp:200,att:.2}));hiss(t,1.6,X({brown:true,ft:'lowpass',f:180,vol:.35,att:.2}));metal(t+.3,420,.08,X());metal(t+.9,380,.06,X());hiss(t+.5,.9,X({f:3500,q:.5,vol:.05,att:.1}))}else{hiss(t,1.4,X({f:600,q:.6,vol:.05,att:.4}));CALL.tui(t+.3,X())}},
+  gasplant(t){if(S.cap.gas+S.cap.peaker<=0){CALL.fantail(t,X());return}if(S.sc.fuelL||S.key==='tut'){for(let i=0;i<14;i++)note(70,t+i*.11,.09,X({type:'square',vol:.05,lp:260}))}else{note(700,t,1.8,X({type:'sawtooth',to:1100,glide:1.4,vol:.025,lp:1600,att:.4}));hiss(t,1.8,X({f:900,q:.5,vol:.12,att:.4}))}},
+  cbd(t){CALL.steps(t,X({vol:.05}));CALL.crossing(t+.3,X({vol:.02}));hiss(t+.2,1.2,X({brown:true,f:300,q:.8,vol:.25,att:.4}));if(mood&&mood.veh>.4)CALL.horn(t+1,X({vol:.035}))},
+  chargers(t){note(300,t,1,X({type:'triangle',to:900,glide:.9,vol:.03,att:.1}));[76,83].forEach((m,i)=>note(N(m),t+1+i*.12,.3,X({vol:.05})))},
+  port(t){if(S.key==='rural')[311,370,466].forEach(f=>note(f,t,1.4,X({type:'sawtooth',vol:.02,lp:1200,att:.1,wet:.4})));else CALL.ship(t,X({vol:.06}));metal(t+.5,260,.08,X());knock(t+.8,.08,X())},
+  roofs(t){[0,.5,1].forEach(d=>note(1000,t+d,.25,X({type:'square',vol:.02,lp:2500})));hiss(t+.2,1,X({f:1500,q:.6,vol:.04,att:.1}))},
+  park(t){[0,.45,.9].forEach(d=>{note(90,t+d,.25,X({to:45,glide:.15,vol:.2}));metal(t+d,330,.05,X())});hiss(t+.2,1,X({f:2500,q:.4,vol:.04,att:.2}))},
+  h2hub(t){for(let i=0;i<20;i++)note(rr(1500,3500),t+rr(0,1.3),.03,X({vol:.015}));hiss(t,1.4,X({f:4000,q:.5,vol:.04,att:.3}))},
+  cement(t){hiss(t,1.8,X({brown:true,ft:'lowpass',f:150,vol:.5,att:.3}));hiss(t,1.5,X({f:1200,q:1.5,vol:.06,att:.2}));metal(t+.6,210,.06,X())},
+  suburbs(t){CALL.dog(t,X({vol:.06}));CALL.tui(t+.7,X());note(55,t,1.6,X({type:'triangle',vol:.03,att:.3}))},
+  newhousing(t){[0,.2,.4,.75,.95].forEach(d=>knock(t+d,.12,X()));hiss(t+1.3,.05,X({f:1500,vol:.15}));note(90,t+1.3,.1,X({vol:.15}))},
+  uni(t){[67,64,60,55].forEach((m,i)=>metal(t+i*.4,N(m+12),.06,X({wet:.5})));CALL.steps(t+.2,X({vol:.04}))},
+  council(t){knock(t,.15,X());knock(t+.25,.15,X());hiss(t+.5,.22,X({f:3200,q:.6,vol:.06,att:.03}));hiss(t+.65,.18,X({f:2200,q:.7,vol:.04}))},
+  coast(t){if((REG[S.key]||REG.all).sea){hiss(t,2,X({brown:true,ft:'lowpass',f:500,vol:.45,att:.7}));hiss(t+.5,1.4,X({f:1700,q:.5,vol:.06,att:.4}));CALL.gull(t+.4,X())}else{hiss(t,1.6,X({f:1000,q:.6,vol:.07,att:.3}));for(let i=0;i<8;i++)CALL.ripple(t+rr(0,1.4),X({vol:.025}))}},
+  link(t){[100,200,300,400].forEach((f,i)=>note(f,t,1.2,X({vol:.025/(i+1),att:.1})));hiss(t,1.2,X({f:6000,q:2,vol:.03,att:.2}))},
+  outer(t){hiss(t,1.8,X({brown:true,ft:'lowpass',f:450,vol:.35,att:.6}));CALL.gull(t+.2,X());hiss(t,1.6,X({f:600,q:.7,vol:.06,att:.5}))},
+  cable(t){for(let i=0;i<10;i++)CALL.ripple(t+rr(0,1.2),X({vol:.03}));note(100,t,1.2,X({vol:.03,att:.3}))}
+ };
+ function site(k){if(!cfg.on||!boot()||C.state!=='running')return;const t=C.currentTime+.01;FX.pin(t);(LOC[k]||(()=>{}))(t+.05)}
+ const BAD=['brk','cablefault','court','delay','district','dry','drynat','fault','gasdecline','heat','oil','congest','law'],GOOD=['refill','shipok','coalend','buyers','charter'];
+ function play(k,delay){if(!cfg.on||!boot()||C.state!=='running')return;FX[k](C.currentTime+.01+(delay||0))}
+ // ---- ambience ----
+ // What each map sounds like. Only the islands have the sea, and only the city has crowds of people.
+ const REG={
+  all:{sea:0,stream:.6,wind:.3,geo:.5,traffic:.45,people:0,birds:['tui','bellbird','fantail'],animals:['cow','sheep'],cicada:.4,extras:['dog']},
+  city:{sea:0,stream:0,wind:.1,geo:0,traffic:1,people:1,birds:['sparrow','sparrow','tui'],animals:[],cicada:0,extras:['horn','crossing','bus','steps','steps']},
+  rural:{sea:0,stream:.3,wind:.45,geo:.35,traffic:.3,people:0,birds:['magpie','tui','fantail'],animals:['cow','cow','sheep'],cicada:.8,extras:['dog']},
+  south:{sea:0,stream:.9,wind:.8,geo:0,traffic:.25,people:0,birds:['bellbird','kea','fantail'],animals:['sheep','sheep','cow'],cicada:0,extras:['dog']},
+  island:{sea:1,stream:0,wind:.5,geo:0,traffic:0,boats:1,people:0,birds:['gull','gull','gull','tui'],animals:['sheep'],cicada:0,extras:['ship']},
+  shore:{sea:1,stream:0,wind:.3,geo:0,traffic:0,boats:.8,people:0,birds:['gull','gull','bellbird','tui'],animals:[],cicada:0,extras:['ship']},
+  tut:{sea:1,stream:0,wind:.35,geo:0,traffic:0,boats:.7,people:0,birds:['gull','gull','tui'],animals:[],cicada:0,extras:['ship']}};
+ function buildAmb(){const A={},ba=bus.amb;
+  A.sea=G(0);A.roll=G(.25);A.wash=G(.04);chain(src(brownB),F('lowpass',420),A.roll,A.sea);chain(src(),F('bandpass',1700,.5),A.wash,A.sea);A.sea.connect(ba);
+  A.stream=G(0);chain(src(),F('bandpass',1100,.5),F('highshelf',3000),A.stream,ba);
+  A.wind=G(0);A.windF=F('bandpass',450,.9);A.windG=G(.5);chain(src(),A.windF,A.windG,A.wind,ba);
+  A.drone=G(0);const dl=F('lowpass',170,1.5);[47,48.6,95.5].forEach((f,i)=>{const o=C.createOscillator();o.type='sawtooth';o.frequency.value=f;chain(o,G(i===2?.25:.5),dl);o.start()});
+  const thr=G(.65),lfo=C.createOscillator(),ld=G(.35);lfo.frequency.value=1.7;chain(lfo,ld,thr.gain);lfo.start();chain(dl,thr,A.drone,ba);chain(src(brownB),F('lowpass',120),G(.6),A.drone);
+  A.traffic=G(0);A.road=F('bandpass',260,.8);chain(src(brownB),A.road,G(.5),A.traffic,ba);
+  A.boats=G(0);{const o=C.createOscillator(),am=G(.5),l=C.createOscillator(),ld2=G(.5);o.type='sawtooth';o.frequency.value=52;l.type='square';l.frequency.value=7.5;chain(l,ld2,am.gain);l.start();o.start();chain(o,F('lowpass',260),am,A.boats,ba)}
+  A.turb=G(0);const tw=G(.5),tl=C.createOscillator(),td=G(.45);tl.frequency.value=.75;chain(tl,td,tw.gain);tl.start();chain(src(),F('bandpass',520,.9),tw,A.turb,ba);
+  A.cic=G(0);{const cg=G(.5),l=C.createOscillator(),d=G(.5);l.frequency.value=38;chain(l,d,cg.gain);l.start();chain(src(),F('bandpass',4800,6),cg,A.cic,ba)}
+  // city crowd: a soft murmur of filtered noise, not voices
+  A.people=G(0);A.pa=G(.5);A.pb=G(.5);chain(src(),F('bandpass',420,.9),A.pa,A.people);chain(src(),F('bandpass',950,1.2),A.pb,A.people);chain(A.people,F('lowpass',1400),ba);
+  A.next={};amb=A}
+ const due=(k,t,a,b)=>{if(t<(amb.next[k]||0))return false;amb.next[k]=t+rr(a,b);return true};
+ function tick(){if(!amb||!mood||!C||C.state!=='running'||!cfg.on)return;const t=C.currentTime,A=amb,m=mood,reg=m.reg;
+  if(reg.sea&&due('wave',t,0,0)){const d=rr(4,8)*(1-.25*m.calm),pk=rr(.6,1);A.roll.gain.setTargetAtTime(.25+.55*pk,t,d*.3);A.roll.gain.setTargetAtTime(.2,t+d*.45,d*.25);A.wash.gain.setTargetAtTime(.04+.22*pk,t+d*.3,d*.15);A.wash.gain.setTargetAtTime(.03,t+d*.55,d*.3);A.next.wave=t+d}
+  if(reg.wind&&due('gust',t,3,9)){A.windF.frequency.setTargetAtTime(rr(280,750),t,1.5);A.windG.gain.setTargetAtTime(rr(.3,1),t,1.2)}
+  if(reg.stream&&due('rip',t,.08,.4))CALL.ripple(t,{vol:.006*reg.stream});
+  if(reg.geo&&due('mud',t,1.5,5))CALL.bloop(t,{vol:.02*reg.geo});
+  if(reg.people&&due('mur',t,.2,.5)){A.pa.gain.setTargetAtTime(rr(.25,1),t,.15);A.pb.gain.setTargetAtTime(rr(.15,.8)*(.6+.6*m.agit),t,.1)}
+  if(reg.traffic&&due('car',t,2,5)&&m.traffic>.03){const d=rr(1.5,4);A.road.frequency.setTargetAtTime(rr(180,340),t,.4);A.traffic.gain.setTargetAtTime(m.traffic*rr(.7,1.4),t,d*.25);A.traffic.gain.setTargetAtTime(m.traffic*.5,t+d*.5,d*.25)}
+  if(reg.traffic>.4&&due('honk',t,8,20)&&m.traffic>.25&&m.agit>.35&&R()<.5)CALL.horn(t);
+  // birdsong and animals grow with liveability and cleaner air
+  if(due('bird',t,2,6)&&R()<.15+.85*m.lively)CALL[pick(reg.birds)](t);
+  if(reg.animals.length&&due('animal',t,10,25)&&R()<.6)CALL[pick(reg.animals)](t);
+  if(due('extra',t,reg.people?6:15,reg.people?14:40)&&R()<.6){const e=pick(reg.extras);if((e!=='horn'&&e!=='bus')||m.traffic>.2)CALL[e](t)}}
+ // ---- mapping game state to sound ----
+ function calc_(){if(!S||!S.hist.length)return null;const r=last(S),g=r.g,reg=REG[S.key]||REG.all,dem=Math.max(1e-6,r.demand);
+  const clean=clamp(1-r.E/S.k.E0,0,1),ie=S.k.IE,nv=k=>(r.Es[k]||0),nv0=k=>(ie[k]||0),fcap=(S.cap.coal+S.cap.gas)/Math.max(1e-6,S.sc.cap.coal+S.sc.cap.gas),fossil=clamp(.6*(nv('elec')+nv('ind')+nv('bld'))/Math.max(1e-6,nv0('elec')+nv0('ind')+nv0('bld'))+.4*fcap+(g.ration?.2:0),0,1),veh=clamp((r.Es.light+r.Es.heavy)/S.k.AIR0,0,1),wind=clamp(g.wind/dem*2.5,0,1);
+  const agit=clamp((52-r.approval)/25,0,1)*.6+(r.bo?.35:0)+fossil*.1;
+  const energy=clamp(.5+(r.econ-100)/24*.5+(r.approval-52)/26*.5-(r.bo?.3:0)+clean*.15,0,1),lively=clamp((r.live-58)/30+clean*.3,0,1);
+  return{reg,clean,fossil,veh,energy,lively,calm:clamp(clean*1.25-(r.bo?.3:0),0,1),agit:clamp(agit,0,1),traffic:veh*reg.traffic,wind}}
+ // Ambience sits well under the music and effects: these are the loudest each layer gets.
+ function update(slow){if(!C||!amb)return;mood=calc_();if(!mood)return;const m=mood,r=m.reg,tc=slow?4:1.5,A=amb;
+  lvl(A.sea,.3*r.sea*(1+.2*m.calm),tc);lvl(A.stream,.035*r.stream,tc);lvl(A.wind,.04*r.wind,tc);lvl(A.drone,.1*Math.pow(m.fossil,.8)*(r.sea?.6:1),tc);lvl(A.turb,.03*m.wind,tc);
+  lvl(A.boats,.035*(r.boats||0)*m.veh,tc);lvl(A.cic,.01*r.cicada*m.lively,tc);lvl(A.people,.05*r.people*(.7+.5*m.agit),tc);if(!r.traffic)lvl(A.traffic,0,tc)}
+ function lvl(g,v,tc){g.gain.setTargetAtTime(v,C.currentTime,tc||1.5)}
+ // ---- year review: bell, then each event in turn ----
+ function year(res,inc){if(!cfg.on||!boot())return;play('turn');let d=1.4;const seen=new Set(),q=[];
+  res.codes.forEach(c=>{const k=c.code==='blackout'?'blackout':c.code==='storm'?'storm':c.code==='done'?'done':c.code==='won'?'won':c.code==='lost'?'lost':BAD.includes(c.code)?'bad':GOOD.includes(c.code)||c.tone==='good'?'good':null;if(k&&!seen.has(k)){seen.add(k);q.push(k)}});
+  const ord=['blackout','storm','bad','good','done','lost','won'];q.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)).forEach(k=>{play(k,d);d+=k==='won'||k==='lost'?2.2:k==='storm'?2:1.1});
+  if(inc)play('incident',d+.2);timers.forEach(clearTimeout);timers=[setTimeout(()=>update(true),d*1000)]}
+ // ---- input ----
+ function unlock(){if(!cfg.on)return;if(boot()&&C.state!=='running')C.resume().then(()=>update())}
+ addEventListener('pointerdown',unlock,true);addEventListener('keydown',unlock,true);
+ document.addEventListener('visibilitychange',()=>{if(!C)return;if(document.hidden)C.suspend();else if(cfg.on)C.resume()});
+ function ui(e){const t=e.target.closest&&e.target.closest('button,.pin');if(!t||t.closest('#sndPanel'))return;
+  if(t.id==='endBtn'||t.id==='cont'||t.id==='finBtn')return;
+  if(t.dataset.add)play(why(t.dataset.add)?'deny':'add');else if(t.dataset.rm||t.dataset.rmi!=null)play('remove');else if(t.dataset.opt!=null)play('pick');
+  else if(t.dataset.tab)play('tab');else if(t.dataset.region)play('region');else if(t.dataset.site&&mode==='play')site(t.dataset.site);else if(t.dataset.site||t.dataset.show||t.dataset.evt!=null||t.dataset.inc||t.classList.contains('pin'))play('pin');else play('click')}
+ addEventListener('click',ui,true);
+ // ---- settings panel ----
+ const icon=()=>`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${cfg.on?'<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>':'<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'}</svg>`;
+ const btn=()=>`<button class="btn ghost" id="sndBtn" aria-label="Sound settings" aria-expanded="false" style="padding:8px 12px">${icon()}</button>`;
+ function setOn(v){cfg.on=v;save();if(v)unlock();if(C){out.gain.setTargetAtTime(v?1:0,C.currentTime,.1);if(!v)setTimeout(()=>{if(!cfg.on)C.suspend()},400)}document.querySelectorAll('#sndBtn').forEach(b=>b.innerHTML=icon());drawPanel()}
+ function drawPanel(){const p=document.getElementById('sndPanel');if(!p||p.hidden)return;
+  const sl=(k,l,h)=>`<label class="sndrow"><span>${l}<small>${h}</small></span><input type="range" min="0" max="100" value="${Math.round(cfg[k]*100)}" data-snd="${k}" aria-label="${l} volume"></label>`;
+  p.innerHTML=`<div class="sndhead"><b>Sound</b><button class="btn ${cfg.on?'ghost':''} sm" id="sndToggle">${cfg.on?'Mute':'Turn sound on'}</button></div>`+sl('mus','Music','Each town has its own theme. It speeds up and brightens with the economy and approval')+sl('sfx','Effects','Clicks, places on the map and year events')+sl('amb','Ambience','The sounds of the region. Fossil noise fades as you electrify')+`<p class="note">Press M to mute.</p>`;
+  p.querySelector('#sndToggle').onclick=()=>setOn(!cfg.on);
+  p.querySelectorAll('input').forEach(i=>i.oninput=()=>{const k=i.dataset.snd;cfg[k]=i.value/100;save();if(C)bus[k].gain.setTargetAtTime(cfg[k],C.currentTime,.05)})}
+ function panel(b){let p=document.getElementById('sndPanel');if(!p){p=document.createElement('div');p.id='sndPanel';p.setAttribute('role','dialog');p.setAttribute('aria-label','Sound settings');document.body.appendChild(p)}
+  if(!p.hidden&&p.dataset.open){p.hidden=true;p.dataset.open='';b.setAttribute('aria-expanded','false');return}
+  p.hidden=false;p.dataset.open='1';b.setAttribute('aria-expanded','true');drawPanel();const rc=b.getBoundingClientRect();p.style.right=Math.max(8,innerWidth-rc.right)+'px';p.style.bottom=(innerHeight-rc.top+8)+'px'}
+ document.addEventListener('pointerdown',e=>{const p=document.getElementById('sndPanel');if(p&&!p.hidden&&!p.contains(e.target)&&!e.target.closest('#sndBtn')){p.hidden=true;p.dataset.open='';document.querySelectorAll('#sndBtn').forEach(b=>b.setAttribute('aria-expanded','false'))}});
+ document.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))setOn(!cfg.on)});
+ return{play,year,update,btn,panel}})();
 // ---------- EVENTS ----------
 function act(t){
+ if(t.id==='sndBtn'){SND.panel(t);return}if(t.closest('#sndPanel'))return;
  if(t.dataset.tc){if(TUT)TUT.btn(t.dataset.tc);return}
  if(t.dataset.tut){startTut(t.dataset.tut);return}
  if(TUT&&!TUT.gate(t))return;
