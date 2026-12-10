@@ -22,6 +22,8 @@ The council agenda on the right lists incidents that need a decision, such as a 
 
 At the end of each year a review shows what happened. Every number in the top bar and in the reports can be hovered to see how it was calculated.
 
+The sun and moon button next to the speaker in the bottom bar switches between day and night colours. The game starts in whichever your device is set to and remembers your choice.
+
 ![Hover breakdown](screenshots/hover-breakdown.png)
 
 Elections are held every three years from 2028. If approval is below 40% at an election you are voted out and the game ends early. Blackouts, deep debt, a large pile of unspent money and controversial decisions all pull approval down.
@@ -38,6 +40,8 @@ Each region is a fictional place built from real New Zealand figures. They diffe
 | South Island, Glenmorven | Cold winters, hydro lakes that can run low in dry years and no geothermal | Clean wood burner replacement and lake level rules |
 | Remote, Kōtuku Islands | Islands far out to sea where every litre of fuel, every part and every project arrives by ship | Grid-forming controls, renewable diesel, spare parts, local trades training and infrastructure fund bids |
 | Near-shore, Kōrimako Island | A small island an hour from the mainland that must choose between a costly cable and local power | An undersea cable, an electric ferry, a visitor levy and lobbying the district council |
+
+Projects appear on the map as they are built, laid out around each town's roads, wharves and housing. Wind farms fill the ridges, solar covers the flats, and a pumped hydro scheme in Glenmorven adds a small reservoir high in the mountains, piped down to the hydro lake.
 
 ![All-rounder](screenshots/region-all.png)
 ![City](screenshots/region-city.png)
@@ -99,7 +103,7 @@ Each region has its own theme.
 
 The music follows the state of the town. A strong economy and high approval make it faster and fuller, while a struggling town or a blackout slows it down and strips it back. Higher liveability brings in the melody more often.
 
-The ambience is kept quieter than the music and effects, and each region only has sounds that belong there. The islands have the sea, gulls and boats. The city has traffic and crowds. The mainland regions have rivers, wind, native birds such as tūī, bellbirds and kea, and farm animals. Generators, traffic and diesel boat engines get quieter as emissions fall, and birdsong becomes more frequent as liveability rises, so you can hear the town calm down as it electrifies.
+The ambience sits well below the music and effects, and each region only has sounds that belong there. The islands have the sea, gulls and boats. The city has traffic and crowds. The mainland regions have rivers, wind, native birds such as tūī, bellbirds and kea, and farm animals. Generators, traffic and diesel boat engines get quieter as emissions fall, and birdsong becomes more frequent as liveability rises, so you can hear the town calm down as it electrifies.
 
 Clicking a site on the map plays a sound of that place, such as the hum of the substation, bubbling mud at the geothermal field or hammering at the new subdivision. Some sites change with your decisions. Once the coal station is retired you hear wind and birds there instead of the furnace. Approving projects, choosing incident options and ending the year have their own sounds, and the year review plays a sound for each event, from blackouts and storms to new projects opening and election results.
 

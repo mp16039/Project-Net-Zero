@@ -136,6 +136,18 @@ svg.fin{width:100%;height:auto;display:block}
 #sndPanel{position:fixed;z-index:40;width:300px;max-width:calc(100vw - 16px);background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .sndhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .sndrow{display:block;margin:10px 0}.sndrow span{display:flex;flex-direction:column;font-weight:600;font-size:14px}.sndrow small{font-weight:400;color:var(--mute);font-size:12px}.sndrow input{width:100%;accent-color:var(--sea)}
+/* Top bar: stat tiles share the width so it never scrolls sideways */
+.hud{overflow:visible}
+.hud .st{flex:1 1 0;min-width:min-content;padding:2px 6px}
+.hud .st .l,.hud .st .num{overflow:hidden;text-overflow:ellipsis}
+.hud .st .num{font-size:clamp(15px,1.45vw,20px)}
+.hud .st .g{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;min-height:2.5em}
+.hud .brand{max-width:170px;padding-right:8px}.hud .brand span{white-space:normal}
+.hud .st .l{font-size:12px}.hud .st .l .q{margin-left:1px}
+.hud .yr{font-size:clamp(24px,2.6vw,34px)}
+@media(max-width:1180px){.hud{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:4px 8px}.hud .brand{grid-column:1;grid-row:1}.hud .yr{grid-column:1;grid-row:2;padding:0}.hud .st{padding-top:3px}}
+@media(max-width:600px){.hud{grid-template-columns:repeat(4,minmax(0,1fr))}.hud .brand{grid-column:1/4;max-width:none;border-right:0}.hud .yr{grid-column:4/5;grid-row:1;justify-content:flex-end}.hud .st{border-left:0;border-top:1px solid var(--line)}}
+@media(max-width:600px){.hud .st{min-width:0}.hud .st .l{white-space:normal;font-size:11px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:2.4em}.hud .brand>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;height:2.5em}.hud .btype{display:none}.hud .st .g{font-size:11px}}
 @media(max-width:860px){body{display:block;overflow:auto;padding-bottom:128px}.tabbar{flex-wrap:wrap}.tabbar .spacer{flex-basis:100%;height:0}.tab{flex:1;justify-content:center}.ap{display:none}#endBtn{flex:1}.main{display:block}.mapwrap{height:58vh}.board{border-left:0;border-top:1px solid var(--line)}.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5}.tab span{display:none}.tab{padding:8px 10px}.hud{position:sticky;top:0;z-index:4}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 
@@ -610,12 +622,12 @@ const LAYOUT={
    h+=`<ellipse cx="1060" cy="330" rx="110" ry="70" fill="var(--hill)" opacity=".8"/>`;for(let i=0;i<9;i++)h+=`<circle cx="${990+(i*37)%150}" cy="${290+(i*23)%80}" r="3" fill="#fff" opacity=".7"/>`;
    h+=lake(1060,88,135,60,r.dry)+`<path d="M935 130L965 152" stroke="#8d9799" stroke-width="9"/>`;
    h+=`<path d="M955 150C880 220 760 262 680 330C620 390 560 440 500 470C470 500 470 560 432 600C400 632 360 642 320 650" fill="none" stroke="var(--water)" stroke-width="12" stroke-linecap="round"/><path d="M-900 520L0 560C120 545 230 600 300 640C350 672 380 720 392 760L420 1300H-900Z" fill="var(--water)"/>`;
-   h+=`<path id="hw" d="M-200 442C200 440 300 445 470 455S800 470 1500 505" fill="none" stroke="var(--road)" stroke-width="9"/><path d="M470 455C470 550 420 620 395 665" fill="none" stroke="var(--road)" stroke-width="6"/><path d="M800 470C760 560 720 600 660 640M830 476C880 560 920 640 945 690" fill="none" stroke="var(--road)" stroke-width="5"/>`;
+   h+=`<path id="hw" d="M-200 442C200 440 300 445 470 455S800 470 1500 505" fill="none" stroke="var(--road)" stroke-width="9"/><path d="M470 455C470 550 420 620 394 668" fill="none" stroke="var(--road)" stroke-width="6"/><path d="M800 470C760 560 720 600 660 640M830 476C880 560 915 630 935 669" fill="none" stroke="var(--road)" stroke-width="5"/>`;
    h+=houses(150,342,15,60,s.bld,0)+houses(60,478,9,27,s.bld,50);return h},
   A:{wind:Array.from({length:30},(_,i)=>{const c=i%15,rw=i/15|0;return[420+c*30+rw*15,128-Math.sin(c/14*Math.PI)*58+rw*30]}),
-   solar:Array.from({length:12},(_,i)=>[846+(i%4)*78,446+Math.floor(i/4)*62,58,42]),geo:[985,292],lds:[1150,262,1100,142],station:[595,270],gas:[705,242],sub:[545,398],park:[580,610],h2:[795,605],cement:[905,672],port:[330,650],chargers:[785,474],cbd:[290,468,4,3],uni:[510,515],lots:[58,340],
+   solar:Array.from({length:12},(_,i)=>[846+(i%4)*78,446+Math.floor(i/4)*62,58,42]),geo:[985,292],lds:[1150,262,1100,142],station:[595,270],gas:[705,242],sub:[545,398],park:[580,610],h2:[795,605],cement:[905,672],port:[330,650],chargers:[730,480],cbd:[280,468,4,3],uni:[510,515],lots:[58,340],
    dams:[[950,141]],zs:[[690,600],[790,440],[200,450],[850,600]],smog:[[380,500,240,140],[680,640,140,80],[260,420,200,90]],bo:[140,330,460,290],bus:[296,462],link:[1170,600],coastLine:'M60 548C130 540 210 580 280 620'},
-  S:{link:[1140,615],ridge:[650,172],farm:[990,525],geofield:[1075,330],substation:[545,398],lake:[1105,205],station:[615,290],gasplant:[725,255],cbd:[330,520],chargers:[800,468],port:[380,668],park:[650,652],h2hub:[822,628],cement:[945,690],suburbs:[230,385],newhousing:[100,372],uni:[545,545],council:[418,486],coast:[190,470]}},
+  S:{link:[1140,615],ridge:[650,172],farm:[990,525],geofield:[1075,330],substation:[545,398],lake:[1105,205],station:[615,290],gasplant:[725,255],cbd:[330,520],chargers:[748,470],port:[380,668],park:[650,652],h2hub:[822,628],cement:[945,690],suburbs:[230,385],newhousing:[100,372],uni:[545,545],council:[418,486],coast:[190,470]}},
  city:{
   base(s,r){let h=`<path d="M-900 -500H560L540 0C500 60 520 120 460 160C380 200 240 180 120 210C60 220 20 200 -900 230Z" fill="var(--hill)"/>`;
    h+=trees([[40,180],[60,170],[90,190],[480,120],[500,140],[440,150],[700,240],[620,520],[640,540]]);
@@ -625,15 +637,15 @@ const LAYOUT={
    h+=houses(790,24,21,96,s.bld,7)+houses(20,360,13,78,s.bld,0)+houses(250,230,8,24,s.bld,40);
    for(let i=0;i<12;i++){const x=300+(i%3)*68,y=560+Math.floor(i/3)*40;h+=`<rect x="${x}" y="${y}" width="58" height="30" fill="var(--blk)" stroke="var(--blk2)"/>`}
    for(let i=0;i<6;i++)h+=field(68+(i%3)*76,650+Math.floor(i/3)*50,70,40,i);
-   h+=`<path id="hw" d="M-200 334C150 320 300 326 420 318S640 300 740 292L1500 244" fill="none" stroke="var(--road)" stroke-width="13"/><path d="M420 318C440 420 460 520 520 600M300 330C300 450 280 560 260 700" fill="none" stroke="var(--road)" stroke-width="6"/>`;
    for(let i=0;i<9;i++){const x=790+i*48,y=290-i*3.3;h+=`<rect x="${x-3}" y="${y}" width="6" height="16" fill="var(--blk2)"/>`}
+   h+=`<path id="hw" d="M-200 334C150 320 300 326 420 318S640 300 740 292L1500 244" fill="none" stroke="var(--road)" stroke-width="13"/><path d="M420 318C436 326 440 340 440 360L440 500C440 530 505 530 508 560S516 590 520 600M300 330C300 450 280 560 260 700" fill="none" stroke="var(--road)" stroke-width="6"/>`;
    for(let i=0;i<3;i++)h+=`<path d="M${880+i*110} ${420+i*90}l14 0l-3 6h-9z" fill="#fff" stroke="#7a8f96"/>`;
    return h},
   A:{wind:Array.from({length:30},(_,i)=>{const c=i%15,rw=i/15|0;return[200+c*22+rw*11,70+Math.sin(c/14*Math.PI)*-26+rw*34+40]}),
    solar:Array.from({length:6},(_,i)=>[74+(i%3)*76,655+Math.floor(i/3)*50,58,30]),roofs:Array.from({length:12},(_,i)=>[302+(i%3)*68,562+Math.floor(i/3)*40,54,26]),
-   geo:null,lds:[300,40,160,90],station:[90,520],gas:[200,600],sub:[300,420],park:[540,590],h2:[560,700],cement:[840,120],port:[680,620],chargers:[160,336],cbd:[360,360,7,4,1],uni:[460,190],lots:[30,250],
+   geo:null,lds:[300,40,160,90],station:[90,520],gas:[200,600],sub:[334,420],park:[540,590],h2:[560,700],cement:[840,120],port:[680,620],chargers:[160,336],cbd:[360,360,7,4,1],uni:[460,190],lots:[30,250],
    dams:[[159,98]],zs:[[520,580],[650,380],[160,420],[900,180]],smog:[[500,430,260,150],[600,640,140,70],[150,450,160,100]],bo:[300,340,420,200],bus:[364,352],link:[18,630],coastLine:'M740 600C730 540 780 500 770 440'},
-  S:{link:[44,612],ridge:[330,150],farm:[180,690],roofs:[400,640],substation:[300,420],lake:[90,120],station:[130,540],gasplant:[220,610],cbd:[450,470],chargers:[175,360],port:[720,640],park:[610,630],h2hub:[590,720],cement:[900,170],suburbs:[120,440],newhousing:[60,270],uni:[495,215],council:[620,400],coast:[770,420]}},
+  S:{link:[44,612],ridge:[330,150],farm:[180,690],roofs:[400,640],substation:[334,420],lake:[90,120],station:[130,540],gasplant:[220,610],cbd:[450,470],chargers:[175,360],port:[720,640],park:[610,630],h2hub:[590,720],cement:[900,170],suburbs:[120,440],newhousing:[60,270],uni:[495,215],council:[620,400],coast:[770,420]}},
  rural:{
   base(s,r){let h='';const R=RN(3,7);
    for(let i=0;i<238;i++){const x=(i%17-4)*120,y=(Math.floor(i/17)-3)*110;h+=`<rect x="${x+2}" y="${y+2}" width="116" height="106" fill="${['var(--field2)','var(--land)','var(--field)'][Math.floor(R()*3)]}" stroke="var(--hill)" stroke-width="2"/>`}
@@ -645,14 +657,14 @@ const LAYOUT={
    h+=`<path d="M480 165C440 240 380 260 340 320C300 380 220 420 160 500C110 560 60 600 -300 820" fill="none" stroke="var(--water)" stroke-width="10" stroke-linecap="round"/><path d="M405 245L440 262M235 420L268 442" stroke="#8d9799" stroke-width="8"/>`;
    h+=`<path id="hw" d="M-200 466C200 480 400 460 600 470S900 450 1500 436" fill="none" stroke="var(--road)" stroke-width="8"/>`;
    h+=`<path d="M-300 560C300 560 500 600 760 640S1000 680 1500 700" fill="none" stroke="#6f5d4b" stroke-width="3"/><path d="M-300 560C300 560 500 600 760 640S1000 680 1500 700" fill="none" stroke="#6f5d4b" stroke-width="7" stroke-dasharray="1.5 8"/>`;
-   h+=houses(300,420,6,24,s.bld,0)+houses(470,530,5,15,s.bld,30)+houses(300,540,4,8,s.bld,60);
+   h+=houses(300,376,6,24,s.bld,0)+houses(486,530,5,15,s.bld,30)+houses(300,540,4,8,s.bld,60);
    h+=`<rect x="170" y="560" width="50" height="30" fill="var(--roof)" stroke="#9aa"/><circle cx="182" cy="598" r="5" fill="var(--roof2)" stroke="#9aa"/><circle cx="196" cy="598" r="5" fill="var(--roof2)" stroke="#9aa"/>`+plume(210,560,(1-cleanLowS(s))*.8,'#5d5a55',8);
    h+=`<rect x="960" y="590" width="44" height="26" fill="#a5845f"/>`;for(let i=0;i<4;i++)h+=`<rect x="${958+i*12}" y="622" width="9" height="14" fill="#8a6a45"/>`;
    return h},
   A:{wind:Array.from({length:30},(_,i)=>{const c=i%15,rw=i/15|0;return[1052+rw*44+(c%2)*12,44+c*36]}),
    solar:Array.from({length:8},(_,i)=>[22+(i%4)*68,640+Math.floor(i/4)*54,58,42]),geo:[760,290],lds:[880,60,760,110],station:[240,230],gas:[90,300],sub:[510,400],park:[590,520],h2:[770,555],cement:[880,700],port:[820,640],chargers:[650,476],cbd:[400,480,2,2],uni:[300,640],lots:[560,410],
    dams:[[422,253],[251,431]],zs:[[640,600],[760,500],[300,600],[900,420]],smog:[[420,500,180,110],[660,560,150,80],[380,480,180,100]],bo:[280,400,320,220],bus:[402,472],link:[18,430],coastLine:'M150 470C200 440 250 400 300 350'},
-  S:{link:[45,410],ridge:[985,380],farm:[150,690],geofield:[880,250],substation:[510,400],lake:[700,180],station:[260,250],gasplant:[110,310],cbd:[380,560],chargers:[668,446],port:[870,660],park:[660,560],h2hub:[798,590],cement:[920,700],suburbs:[330,440],newhousing:[580,430],uni:[335,665],council:[450,500],coast:[200,470]}},
+  S:{link:[45,410],ridge:[985,380],farm:[150,690],geofield:[880,250],substation:[510,400],lake:[700,180],station:[260,250],gasplant:[110,310],cbd:[380,560],chargers:[668,446],port:[870,660],park:[660,560],h2hub:[798,590],cement:[920,700],suburbs:[330,400],newhousing:[580,430],uni:[335,665],council:[450,500],coast:[200,470]}},
  south:{
   base(s,r){let h=`<path d="M-800 -400H2000V200C1300 220 1150 205 1000 225C850 245 700 250 560 255C400 262 250 262 100 270C-100 280 -400 280 -800 290Z" fill="var(--hill)"/>`;
    for(let i=-3;i<14;i++)h+=peak(60+i*140,95,150,85,true);
@@ -666,10 +678,10 @@ const LAYOUT={
    for(let i=0;i<6;i++){const x=610+(i%3)*84,y=330+Math.floor(i/3)*82;h+=`<circle cx="${x}" cy="${y}" r="37" fill="var(--field2)" stroke="var(--field)" stroke-width="3"/><line x1="${x}" y1="${y}" x2="${x+35}" y2="${y-8}" stroke="#8d9799" stroke-width="2"/>`}
    h+=`<path d="M850 560C890 540 950 550 970 585C980 620 930 645 885 638C845 630 830 585 850 560Z" fill="#4a3b2c"/><path d="M866 572C896 562 940 567 952 590C955 612 920 625 890 620" fill="none" stroke="#6b5640" stroke-width="5"/>`;
    h+=`<path id="hw" d="M-200 420C200 430 400 440 600 450S900 480 1500 520" fill="none" stroke="var(--road)" stroke-width="8"/>`;
-   h+=houses(120,370,9,30,s.bld,0)+houses(120,500,7,21,s.bld,40)+trees([[60,360],[80,380],[480,360],[500,380],[200,640],[220,655],[560,700],[1180,300],[1170,330]],true);
+   h+=houses(120,364,9,27,s.bld,0)+houses(120,500,7,21,s.bld,40)+trees([[60,360],[80,380],[480,360],[500,380],[200,640],[220,655],[560,700],[1180,300],[1170,330]],true);
    return h},
   A:{wind:Array.from({length:24},(_,i)=>[1060+(i%3)*40,290+Math.floor(i/3)*34]),
-   solar:Array.from({length:6},(_,i)=>[30+(i%3)*72,295+Math.floor(i/3)*48,60,38]),geo:null,lds:[70,232,140,228],station:[770,560],gas:[700,480],sub:[520,420],park:[560,560],h2:[740,660],cement:[90,640],port:[1000,690],chargers:[580,470],cbd:[300,470,4,3],uni:[380,620],lots:[40,600],
+   solar:Array.from({length:6},(_,i)=>[30+(i%3)*72,295+Math.floor(i/3)*48,60,38]),geo:null,lds:[250,150,252,196],station:[770,560],gas:[700,480],sub:[520,420],park:[560,560],h2:[740,660],cement:[90,640],port:[1000,690],chargers:[580,470],cbd:[300,470,4,3],uni:[380,620],lots:[40,600],
    dams:[[598,262],[812,256]],zs:[[620,560],[700,440],[200,560],[760,650]],smog:[[330,500,220,120],[620,600,130,70],[200,440,170,100]],bo:[140,360,380,260],bus:[304,462],link:[18,470],coastLine:'M1000 750C1080 730 1160 695 1260 672'},
   S:{link:[45,455],ridge:[1100,372],farm:[110,350],substation:[520,420],lake:[700,282],station:[790,600],gasplant:[740,505],cbd:[290,540],chargers:[597,500],port:[1045,710],park:[630,560],h2hub:[768,712],cement:[130,690],suburbs:[200,410],newhousing:[70,620],uni:[415,645],council:[420,490],coast:[1080,660]}},
  tut:{
@@ -709,8 +721,8 @@ const LAYOUT={
    h+=[0,1,2,3].map(i=>`<path d="M${720+i*8} ${150+i*16}h110" stroke="var(--wire)" stroke-width="1.6" stroke-dasharray="1 6" stroke-linecap="round" opacity=".7"/>`).join('');
    h+=`<path d="M600 200C620 90 560 0 420 -120" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 8" opacity=".7"/><g transform="translate(560 40)" data-tip="lbl:ship" class="mhit" tabindex="0" role="img" aria-label="Supply ship"><circle r="34" cy="-2" fill="transparent"/><path d="M-36 0h66l-10 13h-46z" fill="#3a4a52"/><rect x="-20" y="-12" width="30" height="12" fill="#c45c3c"/><rect x="14" y="-8" width="10" height="8" fill="#e9e6df"/></g>`;
    const eb=s.heavy;[[650,215],[680,200],[540,190]].forEach(([x,y],i)=>{const el=i/3<eb/.6;h+=`<g transform="translate(${x} ${y})"><path d="M-10 0h18l-4 6h-11z" fill="${el?'#1d7f8c':'var(--boat)'}"/><path d="M-2 0v-9" stroke="var(--boat)" stroke-width="1.5"/></g>`});
-   h+=`<path id="hw" d="M590 240C560 280 520 300 470 300S380 310 350 340S300 420 300 470" fill="none" stroke="var(--road)" stroke-width="7"/><path d="M590 240C640 280 690 330 720 400M470 300C480 360 500 420 520 500" fill="none" stroke="var(--road)" stroke-width="4"/>`;
-   h+=houses(400,390,7,21,s.bld,0)+houses(640,360,4,8,s.bld,30);
+   h+=`<path id="hw" d="M572 279C550 296 520 304 470 305S404 322 370 345S300 420 300 470" fill="none" stroke="var(--road)" stroke-width="7"/><path d="M606 280C628 280 645 284 656 294S700 340 720 400M453.5 308L453.5 450C453.5 478 495 488 520 500" fill="none" stroke="var(--road)" stroke-width="4"/>`;
+   h+=houses(400,390,7,21,s.bld,0)+houses(612,362,4,8,s.bld,30);
    const og=s.offgrid||0;[[960,260],[1000,240],[1050,250],[1090,290],[1060,350],[1010,370],[960,330],[1100,340],[940,300]].forEach(([x,y],i)=>{h+=`<rect x="${x}" y="${y}" width="16" height="12" fill="#f3efe6" stroke="#b8b2a3"/><path d="M${x-2} ${y+1}L${x+8} ${y-6}L${x+18} ${y+1}Z" fill="#c45c3c"/>`;if(i/9<og)h+=`<path d="M${x+9} ${y-4.6}L${x+15.5} ${y-0.1}L${x+13.5} ${y+1}L${x+7.5} ${y-3.2}Z" fill="#2b4a8a" stroke="#a9c1e8" stroke-width=".5"/>`});
    return h},
   A:{wind:Array.from({length:12},(_,i)=>{const c=i%3,rw=i/3|0;return[198+c*42+(rw%2)*18,252+rw*44]}),
@@ -734,8 +746,8 @@ const LAYOUT={
    h+=[0,1,2,3].map(i=>`<path d="M${972+i*4} ${400+i*16}h80" stroke="var(--wire)" stroke-width="1.6" stroke-dasharray="1 6" stroke-linecap="round" opacity=".7"/>`).join('');
    const ef=s.heavy>=.3;h+=`<path d="M590 200C600 140 640 80 700 30" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="6 8" opacity=".7"/><g transform="translate(640 100)" data-tip="lbl:ferry" class="mhit" tabindex="0" role="img" aria-label="Ferry"><circle r="28" cy="-3" fill="transparent"/><path d="M-22 0h40l-7 10h-28z" fill="${ef?'#1d7f8c':'#3a4a52'}"/><rect x="-10" y="-7" width="14" height="7" fill="#e9e6df"/>${ef?'':'<circle cx="9" cy="-12" r="5" fill="#9aa1a3" opacity=".5"/>'}</g>`;
    if(s.link>0)h+=`<path d="M300 200C300 140 320 80 340 20" fill="none" stroke="#1d7f8c" stroke-width="3" stroke-dasharray="10 6"/><rect x="292" y="196" width="18" height="14" fill="#7c8487"/>`;
-   h+=`<path id="hw" d="M590 240C560 280 520 300 470 300S380 310 350 340S300 420 300 470" fill="none" stroke="var(--road)" stroke-width="7"/><path d="M590 240C640 280 690 330 720 400M470 300C480 360 500 420 520 490" fill="none" stroke="var(--road)" stroke-width="4"/>`;
-   h+=houses(400,390,7,21,s.bld,0)+houses(640,340,4,8,s.bld,30);
+   h+=`<path id="hw" d="M572 279C550 296 520 304 470 305S404 322 370 345S300 420 300 442" fill="none" stroke="var(--road)" stroke-width="7"/><path d="M606 280C628 280 645 284 656 294S700 340 720 400M453.5 308L453.5 450C453.5 478 495 488 520 490" fill="none" stroke="var(--road)" stroke-width="4"/>`;
+   h+=houses(400,390,7,21,s.bld,0)+houses(608,354,4,8,s.bld,30);
    const og=s.offgrid||0;[[180,560],[205,585],[160,600],[230,610]].forEach(([x,y],i)=>{h+=`<rect x="${x}" y="${y}" width="16" height="12" fill="#f3efe6" stroke="#b8b2a3"/><path d="M${x-2} ${y+1}L${x+8} ${y-6}L${x+18} ${y+1}Z" fill="#c45c3c"/>`;if(i/4<og)h+=`<path d="M${x+9} ${y-4.6}L${x+15.5} ${y-0.1}L${x+13.5} ${y+1}L${x+7.5} ${y-3.2}Z" fill="#2b4a8a" stroke="#a9c1e8" stroke-width=".5"/>`});
    return h},
   A:{wind:Array.from({length:8},(_,i)=>{const c=i%3,rw=i/3|0;return[214+c*34+(rw%2)*14,302+rw*42]}),
@@ -758,7 +770,7 @@ function drawMap(){
  // geothermal plants
  if(A.geo){const nG=Math.min(12,Math.round(c.geo/50));for(let i=0;i<nG;i++){const x=A.geo[0]+(i%4)*36,y=A.geo[1]+Math.floor(i/4)*34;h+=`<g filter="url(#sh)"><rect x="${x}" y="${y}" width="24" height="15" fill="var(--blk)" stroke="var(--blk2)"/><circle cx="${x+19}" cy="${y-4}" r="6" fill="#fff" stroke="#bbb"/></g>`+plume(x+19,y-8,.5,'#fff',5)}
   if(s.lowGeo>0)h+=`<path d="M${A.geo[0]} ${A.geo[1]+40}L${A.park[0]+70} ${A.park[1]+10}" stroke="#c9a46a" stroke-width="${2+s.lowGeo*10}" stroke-dasharray="6 3"/>`}
- if(c.lds>0){const[x,y,tx,ty]=A.lds;h+=`<ellipse cx="${x}" cy="${y}" rx="34" ry="20" fill="var(--water)" stroke="#8d9799" stroke-width="3"/><path d="M${x} ${y}L${tx} ${ty}" stroke="#5c6a6e" stroke-width="4"/>`}
+ if(c.lds>0){const[x,y,tx,ty]=A.lds;h+=`<path d="M${x} ${y}L${tx} ${ty}" stroke="#5c6a6e" stroke-width="4"/><ellipse cx="${x}" cy="${y}" rx="${s.key==='south'?28:34}" ry="${s.key==='south'?12:20}" fill="${s.key==='south'?'var(--glacier)':'var(--water)'}" stroke="#8d9799" stroke-width="3"/>`}
  // new homes, CBD, cycleways, university, port
  for(let i=0;i<12;i++){const x=A.lots[0]+(i%4)*22,y=A.lots[1]+Math.floor(i/4)*22;h+=`<rect x="${x}" y="${y}" width="13" height="12" fill="${i<4+(S.year-2027)/3?'var(--house)':'none'}" stroke="var(--blk2)" stroke-dasharray="2 2"/>`}
  const[cx,cy,cc,cr,dense]=A.cbd;for(let i=0;i<cc;i++)for(let j=0;j<cr;j++){const x=cx+i*42,y=cy+j*36,co=i===cc-1&&j===0;h+=`<rect x="${x}" y="${y}" width="34" height="28" filter="url(#sh)" fill="${co?'#d8c48f':dense?((i+j)%2?'#7f8b8e':'#99a4a7'):(i+j)%2?'var(--blk)':'var(--blk2)'}" stroke="${co?'#a88b3c':'none'}" stroke-width="2"/>`;if(dense&&!co)h+=`<rect x="${x+4}" y="${y+4}" width="26" height="20" fill="none" stroke="#c5cdd0" stroke-width=".8"/>`}
@@ -952,7 +964,7 @@ function advisors(){const r=last(S),sc=S.sc,after=S.budget-planCost(),ne=nextEle
 // ---------- HUD, BOARD, TABS ----------
 function hud(){SECT[1][1]=S.sc.fuelL?'Cars, utes and farm vehicles':'Cars and vans';SECT[2][1]=S.sc.fuelL?'Boats and freight':'Trucks and freight';const r=last(S),b=last(B),ch=1-r.E/E0(),ne=nextElection(S.year),cr=Math.round(ch*100),st=stress(S);
  const stt=(l,v,g,cls,tip,click)=>`<button class="st" data-tip="${tip}" ${click?`data-explain="${click}"`:''}><div class="l">${l} <span class="q">i</span></div><div class="num ${cls||''}">${v}</div><div class="g">${g}</div></button>`;
- $('hud').innerHTML=`<div class="brand"><b>Project Net Zero</b><span>${S.sc.name} · ${S.sc.type} · ${mode==='choose'?'preview':S.sc.script?'practice year '+Math.min(3,S.year-2026)+' of 3':'turn '+(S.year-2026)+' of 24'} · <button class="link srclink" id="srcBtn">Sources</button></span></div><div class="yr">${S.year}</div>`+
+ $('hud').innerHTML=`<div class="brand"><b>Project Net Zero</b><span>${S.sc.name}<span class="btype"> · ${S.sc.type}</span> · ${mode==='choose'?'preview':S.sc.script?'practice year '+Math.min(3,S.year-2026)+' of 3':'turn '+(S.year-2026)+' of 24'} · <button class="link srclink" id="srcBtn">Sources</button></span></div><div class="yr">${S.year}</div>`+
  stt('Emissions',f0(r.E)+' kt',(cr>0?'−':cr<0?'+':'')+Math.abs(cr)+'% · target '+f0(TGT(r.year)),ch>0?'up':'','E')+
  stt('Economy',r.econ.toFixed(1),'Do nothing '+b.econ.toFixed(1),'','econ')+stt('Liveability',r.live.toFixed(1),'Do nothing '+b.live.toFixed(1),'','live')+
  stt('Approval',Math.round(r.approval)+'%','Election '+ne+', need 40%',r.approval<44?'dn':'','appr')+
@@ -960,10 +972,10 @@ function hud(){SECT[1][1]=S.sc.fuelL?'Cars, utes and farm vehicles':'Cars and va
  (S.sc.fuelL?stt('Fuel imports',(r.fuelL||0).toFixed(2)+' ML',money(r.fuelBill||0)+' a year',(r.fuelBill||0)<(last(B).fuelBill||0)*.95?'up':'','fuel'):'')+(S.sc.cap.hydro?stt('Lake storage',Math.round(r.store!=null?r.store:S.store)+'%','Lakes refill in normal years',(r.store||S.store)<40?'dn':'','store'):'')+
  stt('Power price',Math.round(r.price),'Do nothing '+Math.round(b.price),r.price>115?'dn':'','price')+
  stt('Council funds',money(S.budget),'After plan '+money(S.budget-planCost()),S.budget-planCost()<0||S.budget-planCost()>150?'dn':'','funds')}
-function tabbar(){if(mode==='choose'){$('tabbar').innerHTML=`<span class="note" style="flex:1">Previewing ${S.sc.name}. Choose a region on the right, then start.</span>${SND.btn()}<button class="btn" id="startGame2">Start as mayor of ${S.sc.name}</button>`;return}
+function tabbar(){if(mode==='choose'){$('tabbar').innerHTML=`<span class="note" style="flex:1">Previewing ${S.sc.name}. Choose a region on the right, then start.</span>${SND.btn()}${THEME.btn()}<button class="btn" id="startGame2">Start as mayor of ${S.sc.name}</button>`;return}
  const open_=incs.filter(i=>picks[i.id]==null).length,over=S.lost||S.year>2050;
  $('tabbar').innerHTML=CATS.map(([k,n])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${k===tab}" ${TUT&&TUT.locked(k)?'data-locked="1"':''} style="--tc:var(--c-${k})"><svg viewBox="-12 -12 24 24"><circle r="12" fill="var(--c-${k})"/><path d="${ICON[k]}" ${k==='grid'?'fill="#fff"':'fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"'}/></svg><span>${n}</span></button>`).join('')+
- `<div class="spacer"></div>${SND.btn()}<button class="btn ghost" id="helpBtn" aria-label="How to play">?</button><button class="btn ghost" id="repBtn">Reports</button><span class="ap" aria-label="${AP-plan.length} actions left">${[0,1,2].map(i=>`<i class="${i<plan.length?'u':''}"></i>`).join('')}</span>${over?'<button class="btn" id="finBtn">Final analysis</button>':`<button class="btn" id="endBtn" ${open_?'disabled':''}>${open_?open_+' incident'+(open_>1?'s':'')+' open':'End '+S.year}</button>`}`}
+ `<div class="spacer"></div>${SND.btn()}${THEME.btn()}<button class="btn ghost" id="helpBtn" aria-label="How to play">?</button><button class="btn ghost" id="repBtn">Reports</button><span class="ap" aria-label="${AP-plan.length} actions left">${[0,1,2].map(i=>`<i class="${i<plan.length?'u':''}"></i>`).join('')}</span>${over?'<button class="btn" id="finBtn">Final analysis</button>':`<button class="btn" id="endBtn" ${open_?'disabled':''}>${open_?open_+' incident'+(open_>1?'s':'')+' open':'End '+S.year}</button>`}`}
 function actCard(id){const a=A[id],n=plan.filter(i=>i===id).length,w=why(id),c=costOf(id,S),bd=a.build?a.build+shipDelay(S,id):0,bt=bd?(bd===1?'Ready next year':'Ready in '+bd+' years'+(shipDelay(S,id)?', including shipping':'')):'Takes effect this year';
  return`<div class="act ${n?'on':''}"><h4>${nm(a,S)}</h4><div class="meta"><span class="pill">${c<0?'+$'+(-c)+'M':c?'$'+c+'M':'No cost'}</span><span class="pill">${bt}</span>${n?`<span class="pill">Planned ×${n}</span>`:''}</div><div class="meta">${fxOf(id).map(x=>`<span class="fx">${x}</span>`).join('')}</div><p>${dsc(a,S)}</p><p class="tr">${a.trade}</p>${w&&!n?`<p class="lock">${w}</p>`:''}<div class="row2"><button class="btn sm" data-add="${id}" ${w?'disabled':''}>Approve</button>${n?`<button class="btn sm ghost" data-rm="${id}">Withdraw</button>`:''}</div></div>`}
 function siteState(k){const c=S.cap;return{ridge:`${+c.wind.toFixed(2)} MW of wind installed.${S.sc.fuelL?(S.spares?' Spare parts are on the island.':' Spare parts come by ship.'):''}`,farm:`${+c.solar.toFixed(2)} MW of solar installed.`,geofield:`${c.geo} MW of geothermal power installed, out of about ${S.sc.geoMax} MW the field can support.${S.lowGeo?' Direct steam supplies '+pct(S.lowGeo)+' of low-temperature factory heat.':''}`,substation:`Network limit ${f0(S.network)} MW after ${S.netUp} upgrade${S.netUp===1?'':'s'}. Batteries ${c.battery} MW. Demand response ${S.dr} MW.`,lake:`${c.hydro} MW hydro. Pumped storage ${c.lds} MW.${S.lakeRule?' Winter lake level rules in force.':''}`,station:`Coal ${c.coal} MW. Biomass ${c.bio} MW.`,outer:`${pct(S.offgrid||0)} of outer island homes have solar and battery kits.`,cable:S.link>0?`A ${S.link} MW cable connects the island to the national grid.`:'No cable yet. All main island power is made on the island.',gasplant:`${S.sc.gasName||'Gas'} ${c.gas} MW plus ${c.peaker} MW of peakers.${S.sc.shipP?' Fuel tanks hold '+S.tanks+' weeks.'+(S.hvo?' Running on renewable diesel.':''):''}${S.sc.renCap?(S.gridForm?' Grid-forming controls let the diesel switch off.':' The diesel must keep running to hold the grid steady.'):''}${S.sc.gasField?' Gas supply at '+pct(S.gasAvail)+' of 2026.':''}`,cbd:`Trips shifted from cars ${pct(S.modeShift)}.`,chargers:`${pct(S.ev)} of cars and vans are electric.`,port:`${pct(S.heavy)} of trucks are electric.${S.rail?' Rail cuts freight emissions by '+pct(S.rail)+'.':''}${S.biofuel?' Biofuel blend in force.':''}`,roofs:`${S.roofSolar} MW of community rooftop solar.`,park:`Low-temperature heat ${pct(S.lowElec)} electric, ${pct(S.lowBio)} biomass${S.lowLock?', '+pct(S.lowLock)+' locked into coal':''}.`,h2hub:`${pct(S.hiH2)} of high heat uses hydrogen.${S.green?' '+S.green+' new industr'+(S.green>1?'ies use':'y uses')+' spare power.':''} Spare power last year ${f0(S.spill)} GWh.`,cement:S.ccs?'Carbon capture is running.':'No capture yet.',suburbs:`${pct(S.bld)} of building heating is electric.`,newhousing:S.noGas?'New homes are all-electric.':'New homes can still use fossil heating.',uni:Object.entries(TECH).map(([t,v])=>v.name+' '+Math.round(S.tech[t])+'%').join('. ')+'.',council:S.sc.grantAmt?`${S.sc.district?'District support '+Math.round(S.district)+'%. ':''}${S.crews} construction crew${S.crews>1?'s':''}. ${S.ready?'A feasibility study is ready. ':''}${S.loan>0?'Loan still owed '+money(S.loan)+'. ':''}The Regional Infrastructure Fund ${(S.year-2027)%3?'next opens in '+(S.year+3-(S.year-2027)%3):'is open this year'}.`:`${S.levy?'Climate levy in force. ':''}Bond debt ${money(S.bondDebt)}.`,link:`Link capacity ${f0(S.link)} MW. Last year it imported ${f0(last(S).g.imp)} GWh and exported ${f0(last(S).g.exp)} GWh.`,coast:S.adapt||S.floodWall?`Storm damage reduced by ${pct(1-(S.floodWall?.5:1)*(1-.25*S.adapt))}.`:'No flood defences yet.'}[k]||''}
@@ -988,7 +1000,7 @@ function evtCard(c){if(!c)return'';const site=siteNm(SITES[c.site]?c.site:'counc
  ${d.cause?`<h3>Why it happened</h3><p>${d.cause}</p>`:''}${d.impact?`<h3>What it did</h3><ul>${d.impact.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
  ${d.who?`<h3>Who responds</h3><p>${d.who}</p>`:''}${d.levers?`<h3>What your policies can change</h3><ul>${d.levers.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}`}
 function incCard(inc){const p=picks[inc.id];return`<div class="inc"><h4>${inc.title}</h4><p>${inc.text}</p>${inc.opts.map((o,j)=>`<button class="opt ${p===j?'on':''}" data-inc="${inc.id}" data-opt="${j}"><b>${o.t}</b>${o.d}</button>`).join('')}</div>`}
-function render(){drawMap();hud();tabbar();board();if(TUT)TUT.draw();SND.update()}
+function render(){drawMap();hud();tabbar();board();if(tipFor&&!tipFor.isConnected)hideTip();if(TUT)TUT.draw();SND.update()}
 
 // ---------- REPORTS ----------
 function rowBar(lab,v,max,col,txt,mk,tip){return`<div class="row ${tip?'hv':''}" ${tip?`data-tip="${tip}" tabindex="0"`:''}><span>${lab}${tip?' <span class="q">i</span>':''}</span><div class="bar"><b style="width:${Math.min(100,v/max*100)}%;background:${col}"></b>${mk!=null?`<span class="mk" style="left:${Math.min(99,mk/max*100)}%"></span>`:''}</div><span class="v">${txt}</span></div>`}
@@ -1145,7 +1157,7 @@ const SND=(()=>{
  function dest(o,g){let d=o.bus||bus.sfx;if(o.pan&&C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=o.pan;p.connect(d);d=p}g.connect(d);if(o.wet)g.connect(verbIn(o.wet))}
  function boot(){if(C)return true;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   C=new AC();const comp=C.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;out=G(cfg.on?1:0);chain(out,comp,C.destination);
-  ['sfx','amb','mus'].forEach(k=>{bus[k]=G(cfg[k]);bus[k].connect(out)});
+  const VG={sfx:1,amb:.6,mus:1};['sfx','amb','mus'].forEach(k=>{bus[k]=G(cfg[k]*VG[k]);bus[k].connect(out)});
   noiseB=buf('white');brownB=buf('brown');
   verb=C.createConvolver();const n=C.sampleRate*1.8,ir=C.createBuffer(2,n,C.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(R()*2-1)*Math.pow(1-i/n,4)}verb.buffer=ir;
   chain(verb,G(.3),out);buildAmb();setInterval(tick,120);setInterval(musTick,40);return true}
@@ -1369,9 +1381,18 @@ const SND=(()=>{
   const ord=['blackout','storm','bad','good','done','lost','won'];q.sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)).forEach(k=>{play(k,d);d+=k==='won'||k==='lost'?2.2:k==='storm'?2:1.1});
   if(inc)play('incident',d+.2);timers.forEach(clearTimeout);timers=[setTimeout(()=>update(true),d*1000)]}
  // ---- input ----
- function unlock(){if(!cfg.on)return;if(boot()&&C.state!=='running')C.resume().then(()=>update())}
- addEventListener('pointerdown',unlock,true);addEventListener('keydown',unlock,true);
- document.addEventListener('visibilitychange',()=>{if(!C)return;if(document.hidden)C.suspend();else if(cfg.on)C.resume()});
+ // Browsers only let audio start inside certain user gestures, and which ones count differs:
+ // Safari ignores pointerdown, Chrome ignores a touch pointerdown, and embeds such as itch.io run in an iframe.
+ // So try on every gesture event until the context is running, and play a silent sound inside the gesture.
+ // On iPhone, the silent HTML audio element and audioSession also stop the ring/silent switch muting the game.
+ let silent=null,wasRunning=false;
+ function unlock(){if(!cfg.on)return;if(!boot())return;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(C.state!=='running'){try{const b=C.createBuffer(1,1,22050),s=C.createBufferSource();s.buffer=b;s.connect(C.destination);s.start(0)}catch(e){}
+   const p=C.resume();if(p&&p.then)p.then(()=>update(),()=>{})}
+  if(!silent){try{silent=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');silent.loop=true;silent.volume=0;const q=silent.play();if(q&&q.catch)q.catch(()=>{silent=null})}catch(e){silent=null}}}
+ ['pointerdown','pointerup','mousedown','touchstart','touchend','click','keydown'].forEach(ev=>addEventListener(ev,unlock,true));
+ document.addEventListener('visibilitychange',()=>{if(!C)return;if(document.hidden){wasRunning=C.state==='running';C.suspend()}else if(cfg.on&&wasRunning)C.resume().then(()=>update(),()=>{})});
  function ui(e){const t=e.target.closest&&e.target.closest('button,.pin');if(!t||t.closest('#sndPanel'))return;
   if(t.id==='endBtn'||t.id==='cont'||t.id==='finBtn')return;
   if(t.dataset.add)play(why(t.dataset.add)?'deny':'add');else if(t.dataset.rm||t.dataset.rmi!=null)play('remove');else if(t.dataset.opt!=null)play('pick');
@@ -1385,16 +1406,26 @@ const SND=(()=>{
   const sl=(k,l,h)=>`<label class="sndrow"><span>${l}<small>${h}</small></span><input type="range" min="0" max="100" value="${Math.round(cfg[k]*100)}" data-snd="${k}" aria-label="${l} volume"></label>`;
   p.innerHTML=`<div class="sndhead"><b>Sound</b><button class="btn ${cfg.on?'ghost':''} sm" id="sndToggle">${cfg.on?'Mute':'Turn sound on'}</button></div>`+sl('mus','Music','Each town has its own theme. It speeds up and brightens with the economy and approval')+sl('sfx','Effects','Clicks, places on the map and year events')+sl('amb','Ambience','The sounds of the region. Fossil noise fades as you electrify')+`<p class="note">Press M to mute.</p>`;
   p.querySelector('#sndToggle').onclick=()=>setOn(!cfg.on);
-  p.querySelectorAll('input').forEach(i=>i.oninput=()=>{const k=i.dataset.snd;cfg[k]=i.value/100;save();if(C)bus[k].gain.setTargetAtTime(cfg[k],C.currentTime,.05)})}
+  p.querySelectorAll('input').forEach(i=>i.oninput=()=>{const k=i.dataset.snd;cfg[k]=i.value/100;save();if(C)bus[k].gain.setTargetAtTime(cfg[k]*VG[k],C.currentTime,.05)})}
  function panel(b){let p=document.getElementById('sndPanel');if(!p){p=document.createElement('div');p.id='sndPanel';p.setAttribute('role','dialog');p.setAttribute('aria-label','Sound settings');document.body.appendChild(p)}
   if(!p.hidden&&p.dataset.open){p.hidden=true;p.dataset.open='';b.setAttribute('aria-expanded','false');return}
   p.hidden=false;p.dataset.open='1';b.setAttribute('aria-expanded','true');drawPanel();const rc=b.getBoundingClientRect();p.style.right=Math.max(8,innerWidth-rc.right)+'px';p.style.bottom=(innerHeight-rc.top+8)+'px'}
  document.addEventListener('pointerdown',e=>{const p=document.getElementById('sndPanel');if(p&&!p.hidden&&!p.contains(e.target)&&!e.target.closest('#sndBtn')){p.hidden=true;p.dataset.open='';document.querySelectorAll('#sndBtn').forEach(b=>b.setAttribute('aria-expanded','false'))}});
  document.addEventListener('keydown',e=>{if((e.key==='m'||e.key==='M')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))setOn(!cfg.on)});
  return{play,year,update,btn,panel}})();
+// ---------- DAY / NIGHT ----------
+const THEME=(()=>{const K='pnz-theme';let t=null;try{t=localStorage.getItem(K)}catch(e){}
+ const root=document.documentElement,cur=()=>t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+ const apply=()=>{if(t)root.dataset.theme=t;else delete root.dataset.theme};apply();
+ const SUN='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></g></svg>';
+ const MOON='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>';
+ const label=()=>cur()==='dark'?'Switch to day':'Switch to night';
+ const btn=()=>`<button class="btn ghost" id="themeBtn" aria-label="${label()}" title="${label()}" style="padding:8px 12px">${cur()==='dark'?SUN:MOON}</button>`;
+ function toggle(){t=cur()==='dark'?'light':'dark';try{localStorage.setItem(K,t)}catch(e){}apply();document.querySelectorAll('#themeBtn').forEach(b=>{b.innerHTML=cur()==='dark'?SUN:MOON;b.setAttribute('aria-label',label());b.title=label()})}
+ return{btn,toggle}})();
 // ---------- EVENTS ----------
 function act(t){
- if(t.id==='sndBtn'){SND.panel(t);return}if(t.closest('#sndPanel'))return;
+ if(t.id==='sndBtn'){SND.panel(t);return}if(t.id==='themeBtn'){THEME.toggle();return}if(t.closest('#sndPanel'))return;
  if(t.dataset.tc){if(TUT)TUT.btn(t.dataset.tc);return}
  if(t.dataset.tut){startTut(t.dataset.tut);return}
  if(TUT&&!TUT.gate(t))return;
